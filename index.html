@@ -4570,7 +4570,10 @@ function exportarPdfItem(tipo, id, accion){
   y += 4;
 
   // 2. Contacto del cliente (si está cargado)
-  const contactosCliente = clienteObj.contactos || [];
+  // Solo el contacto elegido en el proyecto (si no hay uno elegido, todos los del cliente)
+  const _todosCt = clienteObj.contactos || [];
+  const _elegido = _todosCt.filter(ct=>proyecto.contacto && ct.nombre===proyecto.contacto);
+  const contactosCliente = _elegido.length ? _elegido : _todosCt;
   if(contactosCliente.length || clienteObj.planta){
     y = pdfSeccion(doc, y, 2, 'Datos del cliente');
     contactosCliente.forEach((ct,idx)=>{
@@ -6397,7 +6400,7 @@ async function exportarPdfAdmin(accion){
   y = pdfFila(doc, y, 'Cliente', p?.cliente);
   y = pdfFila(doc, y, 'Nº de Proyecto', p?.nro);
   y = pdfFila(doc, y, 'Nombre del proyecto', p?.nombre);
-  y = pdfFila(doc, y, 'Contacto', (clienteObj.contactos||[]).map(ct=>ct.nombre).join(', '));
+  y = pdfFila(doc, y, 'Contacto', (p&&p.contacto) ? p.contacto : (clienteObj.contactos||[]).map(ct=>ct.nombre).join(', '));
   y = pdfFila(doc, y, 'Equipo', equipos);
   y = pdfFila(doc, y, 'Requerimiento', requerimiento);
   y = pdfFila(doc, y, 'Responsable', responsable);
