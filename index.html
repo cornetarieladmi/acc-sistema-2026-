@@ -14,6 +14,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=IBM+Plex+Mono:wght@500;600&display=swap" rel="stylesheet">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf-lib/1.17.1/pdf-lib.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
 <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-firestore-compat.js"></script>
@@ -1192,7 +1193,7 @@ input[readonly],input:disabled,textarea[readonly],textarea:disabled,select:disab
           <label class="chk"><input type="checkbox" id="af-traslado-adicional" onchange="calcularCostoHoraAdmin()"> El traslado es adicional (no está incluido en el presupuesto)</label>
         </div></div>
         <div class="field" style="grid-column:1/-1"><label style="display:flex;align-items:center;gap:8px;font-weight:700;text-transform:none;letter-spacing:0"><input type="checkbox" id="af-pdf-mostrar-horas" style="width:auto"> Mostrar horas trabajadas en el PDF <span style="font-weight:500;color:var(--text2);font-size:11.5px">(horario y horas de cada informe + total; proyectos bajo presupuesto)</span></label></div>
-        <div class="field" style="grid-column:1/-1"><label style="display:flex;align-items:center;gap:8px;font-weight:700;text-transform:none;letter-spacing:0"><input type="checkbox" id="af-pdf-mostrar-gastos" style="width:auto"> Mostrar materiales y otros gastos en el PDF <span style="font-weight:500;color:var(--text2);font-size:11.5px">(proyectos bajo presupuesto)</span></label></div>
+        <div class="field" style="grid-column:1/-1;display:none"><label style="display:flex;align-items:center;gap:8px;font-weight:700;text-transform:none;letter-spacing:0"><input type="checkbox" id="af-pdf-mostrar-gastos" style="width:auto"> Mostrar materiales y otros gastos en el PDF <span style="font-weight:500;color:var(--text2);font-size:11.5px">(proyectos bajo presupuesto)</span></label></div>
 
         <div class="field c5"><label>Total facturado ($)</label><input type="text" id="af-total" readonly class="af-ro af-big"></div>
         <div class="field c2"><label>Descuento (%)</label><input type="text" id="af-descuento" inputmode="decimal" placeholder="0" oninput="calcularCostoHoraAdmin()"></div>
@@ -6021,6 +6022,7 @@ function renderDetalleAdmin(){
   `;
 }
 function recalcularDesdeOTeInformes(avisar){
+  if(avisar) window._afActualizarViejo = true;   // al recalcular a pedido, un registro viejo pasa a usar el presupuesto y los adicionales tildados
   const id = document.getElementById('af-proyecto').value;
   const p = STATE.proyectos.find(x=>x.id===id);
   if(!p){ if(avisar) toast('Elegí un proyecto primero'); return; }
@@ -6086,7 +6088,7 @@ function actualizarAvisoOperariosAdmin(){
   box.style.display = difiere ? 'block' : 'none';
 }
 function abrirNuevoAdmin(proyectoIdPreseleccionado){
-  editAdminId = null;
+  editAdminId = null; window._afActualizarViejo = false;
   af_origen = recordarOrigen();
   af_operarios = [];
   af_horasPonderadas = 0;
@@ -6113,7 +6115,7 @@ function abrirAdmin(id){
   const a = STATE.administracion.find(x=>x.id===id);
   if(!a) return;
   af_origen = recordarOrigen();
-  editAdminId = id;
+  editAdminId = id; window._afActualizarViejo = false;
   af_operarios = (a.operarios||[]).map(o=>({...o}));
   const p = STATE.proyectos.find(x=>x.id===a.proyectoId);
   poblarSelectorProyectos(a.proyectoId);
@@ -6222,7 +6224,7 @@ function presupuestoVigenteAdmin(){
   const p = pid ? STATE.proyectos.find(x=>x.id===pid) : null;
   if(!p || !p.presupuestoMonto) return 0;
   if(p.presupuestoMoneda && p.presupuestoMoneda!=='ARS') return 0;
-  if(editAdminId){ const r=STATE.administracion.find(x=>x.id===editAdminId); if(r && r.presupuestoIncluyeGastos===undefined) return 0; } // registros viejos no se tocan
+  if(editAdminId && !window._afActualizarViejo){ const r=STATE.administracion.find(x=>x.id===editAdminId); if(r && r.presupuestoIncluyeGastos===undefined) return 0; } // registros viejos no se tocan, salvo que se pida "Recalcular" 
   return Math.round(Number(p.presupuestoMonto)||0);
 }
 function calcularCostoHoraAdmin(){
@@ -6375,7 +6377,7 @@ async function guardarAdmin(seguir){
   toast('Registro de Administración guardado');
   cerrarAdminForm();
 }
-function exportarPdfAdmin(accion){
+async function exportarPdfAdmin(accion){
   if(!editAdminId){ toast('Guardá el registro primero'); return; }
   const a = STATE.administracion.find(x=>x.id===editAdminId);
   const p = STATE.proyectos.find(x=>x.id===a.proyectoId);
@@ -6416,12 +6418,12 @@ function exportarPdfAdmin(accion){
     y = pdfFila(doc, y, 'Costo de traslado', `${formatDinero(a.traslado)}  (${a.kmTraslado || 0} km)`);
   }
   if(bajoPresupuesto && a.pdfMostrarHoras) y = pdfFila(doc, y, 'Horas trabajadas (total)', formatHoras(a.horas));
-  if(!bajoPresupuesto || (a.pdfMostrarGastos && Number(a.materiales)>0)){
+  if(!bajoPresupuesto){   // con presupuesto, el cliente solo ve lo tildado como ADICIONAL (más abajo)
     y = pdfFila(doc, y, 'Costo de materiales', formatDinero(a.materiales));
     agruparParaPdf(items.flatMap(it=>it.materiales||[]).filter(m=>!(bajoPresupuesto && m.adicional)), m=>m.nombre||'Material', m=>(Number(m.cantidad)||0)*(Number(m.precio)||0), m=>m.cantidad||1)
       .forEach(g=> y = pdfFila(doc, y, `   • ${g.nombre}${g.cant>1?` (${g.cant})`:''}`, formatDinero(g.total)));
   }
-  if(!bajoPresupuesto || (a.pdfMostrarGastos && Number(a.gastos)>0)){
+  if(!bajoPresupuesto){
     y = pdfFila(doc, y, 'Otros gastos', formatDinero(a.gastos));
     agruparParaPdf(items.flatMap(it=>it.gastos||[]).filter(g=>!(bajoPresupuesto && g.adicional)), g=>g.tipo||'Gasto', g=>Number(g.costo)||0)
       .forEach(g=> y = pdfFila(doc, y, `   • ${g.nombre}${g.cant>1?` (${g.cant})`:''}`, formatDinero(g.total)));
@@ -6576,8 +6578,54 @@ function exportarPdfAdmin(accion){
   }
 
   const nombreArchivo = limpiarNombreArchivo(`A.A.C. - ${p?.cliente||''} - ${p?.nro||''} - ${p?.nombre||''} - ${a.ffact||a.freq||''}.pdf`);
-  if(accion==='compartir') compartirPDF(doc, nombreArchivo);
-  else doc.save(nombreArchivo);
+  // Archivos adjuntos en las OT/Informes: los PDF y fotos se pegan al final del mismo PDF; el resto (Word, Excel...) va como archivo aparte
+  const adjuntos = items.flatMap(it=>(it.archivos||[]).filter(x=>x&&x.data));
+  let blobFinal = doc.output('blob'), extras = [];
+  if(adjuntos.length){
+    toast('Sumando '+adjuntos.length+' archivo'+(adjuntos.length===1?'':'s')+' adjunto'+(adjuntos.length===1?'':'s')+' al PDF...');
+    try{ const r = await unirAdjuntosAlPdf(doc, adjuntos); blobFinal = r.blob; extras = r.extras; }
+    catch(e){ console.warn('No se pudieron unir los adjuntos', e); toast('No se pudieron sumar los adjuntos al PDF'); }
+  }
+  await entregarPdfFinal(blobFinal, nombreArchivo, extras, accion==='compartir');
+}
+/* Une al PDF de facturación los archivos adjuntos de las OT/Informes */
+async function unirAdjuntosAlPdf(doc, adjuntos){
+  const PL = window.PDFLib;
+  if(!PL) throw new Error('pdf-lib no cargó');
+  const main = await PL.PDFDocument.load(doc.output('arraybuffer'));
+  const extras = [];
+  for(const ad of adjuntos){
+    const nom = (ad.nombre||'').toLowerCase();
+    const tipo = (ad.tipo||'').toLowerCase();
+    const bytes = new Uint8Array(await (await fetch(ad.data)).arrayBuffer());
+    try{
+      if(tipo==='application/pdf' || nom.endsWith('.pdf')){
+        const src = await PL.PDFDocument.load(bytes, {ignoreEncryption:true});
+        const pgs = await main.copyPages(src, src.getPageIndices());
+        pgs.forEach(pg=>main.addPage(pg));
+      } else if(/^image\/(png|jpe?g)$/.test(tipo) || /\.(png|jpe?g)$/.test(nom)){
+        const img = (tipo.includes('png')||nom.endsWith('.png')) ? await main.embedPng(bytes) : await main.embedJpg(bytes);
+        const pg = main.addPage([595.28, 841.89]);
+        const sc = Math.min(535/img.width, 780/img.height, 1);
+        const w = img.width*sc, h = img.height*sc;
+        pg.drawImage(img, {x:(595.28-w)/2, y:(841.89-h)/2, width:w, height:h});
+      } else { extras.push(ad); }
+    }catch(e){ console.warn('Adjunto no unible: '+ad.nombre, e); extras.push(ad); }
+  }
+  const out = await main.save();
+  return { blob: new Blob([out], {type:'application/pdf'}), extras };
+}
+async function entregarPdfFinal(blob, nombre, extras, compartir){
+  const files = [new File([blob], nombre, {type:'application/pdf'})];
+  const dataAFile = async ad => { const b = await (await fetch(ad.data)).blob(); return new File([b], ad.nombre, {type: ad.tipo||b.type||'application/octet-stream'}); };
+  for(const ad of (extras||[])){ try{ files.push(await dataAFile(ad)); }catch(_){} }
+  if(compartir){
+    try{
+      if(navigator.canShare && navigator.canShare({files})){ await navigator.share({files, title: nombre}); return; }
+    }catch(e){ if(e && e.name==='AbortError') return; console.warn('No se pudo compartir directamente', e); }
+  }
+  files.forEach((f,i)=>{ const u = URL.createObjectURL(f); const l = document.createElement('a'); l.href=u; l.download=f.name; document.body.appendChild(l); setTimeout(()=>{ l.click(); l.remove(); setTimeout(()=>URL.revokeObjectURL(u),4000); }, i*400); });
+  toast(extras&&extras.length ? 'Se descargó el PDF y '+extras.length+' archivo(s) aparte (no se pueden unir al PDF) — mandalos juntos al cliente' : (compartir ? 'Se descargó el PDF — adjuntalo manualmente en WhatsApp o email' : 'PDF descargado'));
 }
 function enviarPdfAdmin(){ exportarPdfAdmin('compartir'); }
 
