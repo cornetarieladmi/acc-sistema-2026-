@@ -6059,7 +6059,7 @@ function recalcularDesdeOTeInformes(avisar){
   // Con presupuesto, lo marcado como "adicional" no está incluido: se suma aparte al total
   const conPres = presupuestoVigenteAdmin() > 0;
   const esAdic = x => conPres && !!x.adicional;
-  const matDe = (lista,adic)=> items.reduce((s,it)=> s + (it[lista]||[]).filter(x=>esAdic(x)===adic).reduce((s2,m)=> s2 + (lista==='materiales' ? (Number(m.cantidad)||0)*(Number(m.precio)||0) : (Number(m.costo)||0)),0), 0);
+  const matDe = (lista,adic)=> items.reduce((s,it)=> s + (it[lista]||[]).filter(x=> conPres ? (!!x.adicional===adic) : (!adic && !!x.adicional)).reduce((s2,m)=> s2 + (lista==='materiales' ? (Number(m.cantidad)||0)*(Number(m.precio)||0) : (Number(m.costo)||0)),0), 0);
   const totalMateriales = matDe('materiales', false), totalGastos = matDe('gastos', false);
   const totalAdic = matDe('materiales', true) + matDe('gastos', true);
   document.getElementById('af-materiales').value = totalMateriales>0 ? formatDinero(totalMateriales) : '';
@@ -6418,14 +6418,16 @@ async function exportarPdfAdmin(accion){
     y = pdfFila(doc, y, 'Costo de traslado', `${formatDinero(a.traslado)}  (${a.kmTraslado || 0} km)`);
   }
   if(bajoPresupuesto && a.pdfMostrarHoras) y = pdfFila(doc, y, 'Horas trabajadas (total)', formatHoras(a.horas));
-  if(!bajoPresupuesto){   // con presupuesto, el cliente solo ve lo tildado como ADICIONAL (más abajo)
-    y = pdfFila(doc, y, 'Costo de materiales', formatDinero(a.materiales));
-    agruparParaPdf(items.flatMap(it=>it.materiales||[]).filter(m=>!(bajoPresupuesto && m.adicional)), m=>m.nombre||'Material', m=>(Number(m.cantidad)||0)*(Number(m.precio)||0), m=>m.cantidad||1)
+  if(!bajoPresupuesto){   // solo se cobra y se muestra lo tildado como ADICIONAL
+    const _sumMat = items.flatMap(it=>it.materiales||[]).filter(m=>m.adicional).reduce((t,m)=>t+(Number(m.cantidad)||0)*(Number(m.precio)||0),0);
+    y = pdfFila(doc, y, 'Costo de materiales', formatDinero(_sumMat));
+    agruparParaPdf(items.flatMap(it=>it.materiales||[]).filter(m=>m.adicional), m=>m.nombre||'Material', m=>(Number(m.cantidad)||0)*(Number(m.precio)||0), m=>m.cantidad||1)
       .forEach(g=> y = pdfFila(doc, y, `   • ${g.nombre}${g.cant>1?` (${g.cant})`:''}`, formatDinero(g.total)));
   }
   if(!bajoPresupuesto){
-    y = pdfFila(doc, y, 'Otros gastos', formatDinero(a.gastos));
-    agruparParaPdf(items.flatMap(it=>it.gastos||[]).filter(g=>!(bajoPresupuesto && g.adicional)), g=>g.tipo||'Gasto', g=>Number(g.costo)||0)
+    const _sumGas = items.flatMap(it=>it.gastos||[]).filter(g=>g.adicional).reduce((t,g)=>t+(Number(g.costo)||0),0);
+    y = pdfFila(doc, y, 'Otros gastos', formatDinero(_sumGas));
+    agruparParaPdf(items.flatMap(it=>it.gastos||[]).filter(g=>g.adicional), g=>g.tipo||'Gasto', g=>Number(g.costo)||0)
       .forEach(g=> y = pdfFila(doc, y, `   • ${g.nombre}${g.cant>1?` (${g.cant})`:''}`, formatDinero(g.total)));
   }
   if(bajoPresupuesto && Number(a.adicionales)>0){
