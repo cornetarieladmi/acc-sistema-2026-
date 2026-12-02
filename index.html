@@ -747,6 +747,9 @@ input[readonly],input:disabled,textarea[readonly],textarea:disabled,select:disab
 #scr-planificacion .notif-texto{font-size:13px;line-height:1.4;margin-bottom:10px}
 #scr-planificacion .notif-acciones{display:flex;gap:8px;flex-wrap:wrap}
 #scr-planificacion .notif-acciones .btn{padding:9px 8px;font-size:12px}
+/* Campanita de las pantallas fuera de Planificación: el número va como globito en la esquina */
+.campana-glob{position:relative;overflow:visible}
+.campana-glob .campana-num{position:absolute;top:-6px;right:-6px;min-width:17px;height:17px;padding:0 4px;border-radius:9px;background:#fff;color:#c0362c;font-size:10px;font-weight:800;line-height:1;align-items:center;justify-content:center;box-shadow:0 1px 4px rgba(0,0,0,.3)}
 #scr-planificacion #btn-notificaciones.con-alerta,.campana-glob.con-alerta{background:var(--red);animation:pulso 1.4s infinite}
 @keyframes pulso{0%,100%{opacity:1}50%{opacity:.6}}
 #scr-planificacion .est-fila .nom{font-weight:700}
@@ -782,6 +785,135 @@ input[readonly],input:disabled,textarea[readonly],textarea:disabled,select:disab
 .pf-pres-row .btn-tool{white-space:nowrap}
 @media(max-width:900px){.pf-grid .c2{grid-column:span 4}}
 @media(max-width:560px){.pf-grid .c2{grid-column:span 6}.pf-grid .c6{grid-column:span 12}.pf-pres-row{grid-template-columns:1fr 1fr}.pf-pres-row .btn-tool{grid-column:span 2}}
+/* Feriados en Planificación: solo la fecha en rojo, una píldora y el nombre (sin cuadros) */
+.fer-tag{font-size:10px;font-weight:700;color:#b3342b;padding:2px 6px 0;line-height:1.25}
+.fer-tag.nolab{color:#8a5a0a}
+.fer-pill{font-size:9.5px;font-weight:800;letter-spacing:.05em;color:#fff;background:#d64545;border-radius:999px;padding:2px 8px;flex:none}
+.fer-pill.nolab{background:#d9962b}
+.fer-nombre{font-size:12px;font-weight:700;color:#b3342b;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.fer-nombre.nolab{color:#8a5a0a}
+#scr-planificacion .day-col.feriado .day-fecha{color:#b3342b}
+#scr-planificacion .lista-dia.feriado .lista-dia-nombre,#scr-planificacion .lista-dia.feriado .lista-dia-fecha{color:#b3342b}
+/* Carga horaria */
+#scr-horario{background:var(--bg)}
+#scr-horario .content{background:var(--bg)}
+.hz-mes{display:flex;align-items:center;justify-content:center;gap:14px;margin-bottom:10px;font-size:15px}
+.hz-resumen{display:grid;grid-template-columns:repeat(5,1fr);background:var(--surface);border:1.5px solid var(--border);border-radius:var(--r2);margin-bottom:10px;overflow:hidden}
+.hz-res2{grid-template-columns:repeat(4,1fr)}
+.hz-res2 b{color:#a14a05 !important}
+.hz-resumen div{padding:9px 2px;text-align:center;border-right:1px solid var(--border)}
+.hz-resumen div:last-child{border-right:none}
+.hz-resumen b{display:block;font-size:16px;color:var(--accent);font-weight:800}
+.hz-resumen span{font-size:10px;font-weight:700;color:var(--text3);text-transform:uppercase;letter-spacing:.03em}
+.hz-base{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;font-size:12px;color:var(--text2);margin-bottom:10px}
+.hz-cerrado{background:var(--amberlt);color:var(--amber);border:1.5px solid var(--amber);border-radius:var(--r);padding:8px 11px;font-size:12.5px;font-weight:700;margin-bottom:10px}
+.hz-sem{display:flex;align-items:center;justify-content:space-between;font-size:11px;font-weight:800;color:var(--text3);text-transform:uppercase;letter-spacing:.04em;margin:14px 2px 6px}
+.hz-ld{background:var(--surface);border:1.5px solid var(--border);border-radius:var(--r2);margin-bottom:8px;overflow:hidden;cursor:pointer}
+.hz-ld.hoy{border:2px solid var(--accent)}
+.hz-ld-head{display:flex;align-items:center;gap:8px;padding:8px 12px;border-bottom:1.5px solid var(--border)}
+.hz-ld-head .nom{font-size:11px;font-weight:800;color:var(--text2);letter-spacing:.04em}
+.hz-ld-head .fec{font-size:14px;font-weight:800;color:var(--text)}
+.hz-pill{font-size:9.5px;font-weight:800;letter-spacing:.05em;color:#fff;background:#d64545;border-radius:999px;padding:2px 8px}
+.hz-pill.nolab{background:#d9962b}
+.hz-pill.ext{background:#fde6c4;color:#8a4b06;letter-spacing:0;font-size:10.5px}
+.hz-pill.ext2{background:#f9d0cb;color:#a52d24;letter-spacing:0;font-size:10.5px}
+.hz-pill.azul{background:#dbe7ff;color:#12388a;letter-spacing:0;font-size:11px}
+.hz-mas{margin-left:auto;width:26px;height:26px;border-radius:7px;border:1.5px solid var(--border2);background:#fff;color:var(--text2);font-size:14px;font-weight:800;line-height:1;padding:0}
+.hz-ld-body{padding:0}
+.hz-fila{padding:9px 12px;font-size:13px;border-left:4px solid transparent}
+.hz-fila b{font-weight:800}
+.hz-fila span{color:var(--text2);font-size:12.5px}
+.hz-fila.c-trab{border-left-color:#2563eb}
+.hz-fila.c-fer{border-left-color:#d64545;background:#fff5f4;color:#b3342b}
+.hz-fila.c-nolab{border-left-color:#d9962b;background:#fff8e6;color:#8a5a0a}
+.hz-fila.c-aus{border-left-color:#e0a935;background:#fffaf0}
+.hz-fila.c-vac{border-left-color:#2f9e5e;background:#f2fbf5}
+.hz-fila.c-fr{border-left-color:#8b95a8}
+.hz-vacio{padding:9px 12px;font-size:12px;font-style:italic;color:var(--text3)}
+.hz-sheet-bg{display:none;position:fixed;inset:0;background:rgba(10,20,40,.5);z-index:1000;align-items:center;justify-content:center;padding:16px}
+.hz-sheet-bg.open{display:flex}
+.hz-sheet{background:var(--surface);width:100%;max-width:480px;border-radius:18px;padding:18px 18px 18px;max-height:90%;overflow:auto;box-shadow:0 20px 50px rgba(0,0,0,.35)}
+.hz-sheet-tit{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:10px;font-size:16px}
+.hz-sheet-fer{font-size:12px;font-weight:700;color:#b3342b;margin-top:2px}.hz-sheet-fer.nolab{color:#8a5a0a}
+.hz-sel{display:block;width:100%;margin-top:4px;padding:10px 12px;font-size:14px;font-weight:700;border:1.5px solid var(--border2);border-radius:var(--r);background:#fff;color:var(--text)}
+.hz-sel.t-trab{background:#dbe7ff;color:#12388a}.hz-sel.t-fer{background:#fde3e0;color:#a52d24}.hz-sel.t-aus{background:#fff0c2;color:#7a4a05}.hz-sel.t-vac{background:#d3f2dd;color:#0f6a31}.hz-sel.t-fr{background:#e4e7ee;color:#465163}
+.hz-chips{display:flex;flex-wrap:wrap;gap:7px;margin-bottom:12px}
+.hz-chip{border:1.5px solid var(--border2);background:#fff;border-radius:999px;padding:8px 13px;font-size:12.5px;font-weight:700;color:var(--text2)}
+.hz-chip.t-trab{background:#dbe7ff;color:#12388a}.hz-chip.t-fer{background:#fde3e0;color:#a52d24}.hz-chip.t-aus{background:#fff0c2;color:#7a4a05}.hz-chip.t-vac{background:#d3f2dd;color:#0f6a31}.hz-chip.t-fr{background:#e4e7ee;color:#465163}
+.hz-chip.sel{outline:2.5px solid var(--accent);outline-offset:1px}
+.hz-horas{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:10px}
+.hz-horas label,.hz-nota-lbl{display:block;font-size:11px;font-weight:800;color:var(--text2);text-transform:uppercase;letter-spacing:.03em}
+.hz-horas input,.hz-nota-lbl input{display:block;width:100%;margin-top:4px;padding:9px 10px;font-size:14px}
+.hz-horas-tot{grid-column:1/-1;text-align:center;font-weight:800;color:var(--accent);font-size:14px}
+.hz-tools{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px}
+.hz-tabla{border:1.5px solid var(--border);border-radius:var(--r2);overflow:hidden;background:var(--surface)}
+.hz-th,.hz-tr{display:grid;grid-template-columns:1.6fr .5fr .8fr .4fr .4fr 1.4fr;gap:6px;align-items:center;padding:9px 10px;font-size:12.5px}
+.hz-th{background:var(--surface2);font-weight:800;font-size:11px;text-transform:uppercase;color:var(--text2)}
+.hz-tr{border-top:1px solid var(--border);cursor:pointer}
+.hz-tr:hover{background:var(--accentlt)}
+.hz-fer{background:var(--surface);border:1.5px solid var(--border);border-radius:var(--r2);padding:10px 12px;margin-bottom:10px}
+.hz-fer-row{display:flex;gap:10px;align-items:center;padding:4px 0;border-bottom:1px solid var(--border);font-size:12.5px}
+.hz-fer-row span:first-child{width:78px;font-weight:700;flex:none}
+.hz-fer-row span:nth-child(2){flex:1}
+.hz-fer-add{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+.hz-fer-add input,.hz-fer-add select{width:auto;flex:1;min-width:110px;padding:6px 8px;font-size:12.5px}
+.hz-log{margin-top:12px;font-size:11.5px;color:var(--text2)}
+.hz-log div{padding:2px 0}
+@media (max-width:560px){ .hz-th,.hz-tr{grid-template-columns:1.4fr .45fr .8fr .35fr .35fr 1.3fr;font-size:11.5px;padding:8px 6px} }
+.rs-chip-on{background:var(--accent) !important;color:#fff !important;border-color:var(--accent) !important}
+.rs-card{background:var(--surface);border:1.5px solid var(--border);border-radius:var(--r2);margin-bottom:8px;overflow:hidden;cursor:pointer}
+.rs-card-head{display:flex;align-items:center;gap:8px;padding:8px 12px;border-bottom:1.5px solid var(--border);font-size:13px}
+.rs-card-head span{color:var(--text2);font-size:12px}
+.rs-card-head .rs-total{margin-left:auto;font-weight:800;color:var(--text);font-size:14px}
+.rs-pill{font-size:9.5px !important;font-weight:800;letter-spacing:.05em;color:#fff !important;background:#d9962b;border-radius:999px;padding:2px 8px}
+.rs-pill.ok{background:#2f9e5e}
+.rs-card-body{padding:9px 12px;font-size:13px}
+.rs-tec{font-size:11.5px;color:var(--text3);margin-top:2px}
+.rs-info{font-size:12px;color:var(--text2);margin:6px 0 10px}
+.rs-sheet{max-width:560px}
+.hz-sheet input,.hz-sheet select,.hz-sheet textarea{background:var(--surface);border:1.5px solid var(--border2);border-radius:var(--r);color:var(--text);font-size:14px;outline:none;transition:.15s;font-family:var(--sans)}
+.hz-sheet input:focus,.hz-sheet select:focus,.hz-sheet textarea:focus{border-color:var(--accent);box-shadow:0 0 0 3px rgba(26,86,219,0.14)}
+.hz-sheet input:disabled,.hz-sheet select:disabled,.hz-sheet textarea:disabled{background:var(--surface2);color:var(--text2)}
+.rs-textarea{display:block;width:100%;margin-top:4px;padding:10px 12px;line-height:1.55;min-height:96px;max-height:60vh;resize:vertical;overflow:auto}
+.rs-cant-wrap{position:relative}
+.rs-cant-wrap input{width:100%;padding-right:30px !important}
+.rs-un{position:absolute;right:9px;top:50%;transform:translateY(-50%);font-size:11.5px;font-weight:800;color:var(--text3);pointer-events:none}
+.rs-kmhint{grid-column:1 / -1;font-size:11.5px;color:var(--text2);margin-top:-2px}
+.rs-item{display:grid;grid-template-columns:92px 1fr 96px;gap:8px;align-items:center;margin-bottom:12px;padding-bottom:10px;border-bottom:1px solid var(--border)}
+.rs-item input,.rs-item select{padding:9px 11px;font-size:14px;min-width:0}
+.rs-item .rs-tipo{grid-column:1 / 3;font-weight:700}
+.rs-item .rs-del{grid-column:3;justify-self:end}
+.rs-item .rs-desc{grid-column:1 / -1}
+.rs-sub{text-align:right;font-size:13px;font-weight:800;color:var(--accent)}
+.rs-add{display:flex;flex-wrap:wrap;gap:6px;margin-top:4px}
+.rs-subtot{display:flex;justify-content:space-between;font-size:12.5px;color:var(--text2);padding:3px 2px}
+.rs-subtot b{color:var(--text)}
+.rs-totalbox{display:flex;justify-content:space-between;align-items:center;margin:12px 0;padding:10px 12px;background:var(--accentlt);border-radius:var(--r);font-weight:700;color:var(--accent2);font-size:14px}
+.rs-totalbox b{font-size:18px}
+.rs-botones{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.rs-botones .btn{flex:1;min-width:120px}
+#scr-resumen{background:var(--bg)}#scr-resumen .content{background:var(--bg)}
+.rs-top{display:grid;grid-template-columns:1fr;gap:10px}
+.rs-head{display:none}
+.rs-sheet .hz-sheet-tit{font-size:18px;margin-bottom:14px}
+.rs-sheet .hz-nota-lbl{font-size:11.5px}
+.rs-sheet .hz-nota-lbl input,.rs-sheet .hz-nota-lbl select{padding:11px 12px}
+@media (min-width:640px){
+  .hz-sheet-bg:has(.rs-sheet){padding:20px}
+  .rs-sheet{max-width:860px;max-height:94vh;padding:26px 30px}
+  .rs-top{grid-template-columns:2fr 1fr;gap:16px}
+  .rs-head{display:grid;grid-template-columns:160px 1fr 120px 150px 120px 30px;gap:10px;font-size:11px;font-weight:800;color:var(--text2);text-transform:uppercase;letter-spacing:.03em;margin:4px 0 6px}
+  .rs-head span:nth-child(5){text-align:right}
+  .rs-item{grid-template-columns:160px 1fr 120px 150px 120px 30px;grid-template-areas:"tipo desc cant precio sub del";gap:10px;margin-bottom:6px;padding-bottom:0;border-bottom:none}
+  .rs-item .rs-tipo{grid-area:tipo}
+  .rs-item .rs-desc{grid-area:desc}
+  .rs-item .rs-cant-wrap{grid-area:cant}
+  .rs-item .rs-precio{grid-area:precio}
+  .rs-item .rs-sub{grid-area:sub;font-size:14px}
+  .rs-item .rs-del{grid-area:del}
+  .rs-item .rs-kmhint{grid-column:1 / -1;margin:-2px 0 6px 2px}
+  .rs-textarea{min-height:130px}
+}
 </style>
 </head>
 <body>
@@ -1123,6 +1255,36 @@ input[readonly],input:disabled,textarea[readonly],textarea:disabled,select:disab
     <div id="tab-equipos" style="display:none"><div id="ad-equipos-box"></div></div>
     <div id="tab-empresa" style="display:none"><div id="ad-empresa-box"></div></div>
   </div>
+</div>
+
+<div class="screen" id="scr-horario">
+  <div class="topbar">
+    <div class="topbar-left">
+      <div>
+        <div class="topbar-name">Carga horaria</div>
+        <div class="topbar-sub" id="hz-sub">Días y horario trabajado</div>
+      </div>
+    </div>
+    <button class="icon-btn campana-glob" onclick="abrirCampana()" title="Avisos" style="margin-right:6px;padding:0 9px"><svg viewBox="0 0 24 24" style="width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.7 21a2 2 0 0 1-3.4 0"/></svg><span class="campana-num" style="display:none"></span></button>
+    <button class="icon-btn icon-btn-user" onclick="toggleUserMenu(event)" title="Cambiar de usuario / Cerrar sesión"><span class="rol-emoji">👷</span> <span class="user-btn-nombre">Usuario</span> ▾</button>
+  </div>
+  <div class="content" id="hz-content"></div>
+  <div class="hz-sheet-bg" id="hz-sheet" onclick="if(event.target===this)hzCerrarDia()"></div>
+</div>
+
+<div class="screen" id="scr-resumen">
+  <div class="topbar">
+    <div class="topbar-left">
+      <div>
+        <div class="topbar-name">Resumen de trabajo</div>
+        <div class="topbar-sub" id="rs-sub">Para pasarle al cliente en el momento</div>
+      </div>
+    </div>
+    <button class="icon-btn campana-glob" onclick="abrirCampana()" title="Avisos" style="margin-right:6px;padding:0 9px"><svg viewBox="0 0 24 24" style="width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.7 21a2 2 0 0 1-3.4 0"/></svg><span class="campana-num" style="display:none"></span></button>
+    <button class="icon-btn icon-btn-user" onclick="toggleUserMenu(event)" title="Cambiar de usuario / Cerrar sesión"><span class="rol-emoji">👷</span> <span class="user-btn-nombre">Usuario</span> ▾</button>
+  </div>
+  <div class="content" id="rs-content"></div>
+  <div class="hz-sheet-bg" id="rs-modal" onclick="if(event.target===this)rsCerrar()"></div>
 </div>
 
 <!-- FORMULARIO ADMINISTRACIÓN -->
@@ -1744,6 +1906,14 @@ input[readonly],input:disabled,textarea[readonly],textarea:disabled,select:disab
     <span id="nav-facturacion-badge" style="display:none;position:absolute;top:4px;right:calc(50% - 20px);width:9px;height:9px;border-radius:50%;background:#c0362c;border:1.5px solid #fff"></span>
     Facturación
   </button>
+  <button id="nav-resumen" onclick="irA('resumen')" style="display:none">
+    <svg viewBox="0 0 24 24"><path d="M6 2h9l5 5v15H6z"/><path d="M14 2v6h6M9 13h8M9 17h8"/></svg>
+    Resumen
+  </button>
+  <button id="nav-horario" onclick="irA('horario')" style="display:none">
+    <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
+    Carga horaria
+  </button>
   <button id="nav-gestion" onclick="irA('gestion')" style="display:none;position:relative">
     <svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3"/><path d="M2 20c0-3.5 3-6 7-6s7 2.5 7 6"/><circle cx="18" cy="7" r="2.3"/><path d="M15.5 13c2.8.4 4.9 2.3 4.9 5"/></svg>
     <span id="nav-gestion-badge" style="display:none;position:absolute;top:4px;right:calc(50% - 20px);width:9px;height:9px;border-radius:50%;background:#c0362c;border:1.5px solid #fff"></span>
@@ -2084,7 +2254,7 @@ async function precargarUsuarios(){
       overrides.forEach(o=> PASSWORD_OVERRIDES[o.id] = o.pass);
       const op = await window.db.getAll('operarios');
       OPERARIOS_LOGIN = op.filter(x=>!x.eliminado && x.usuario && x.pass);
-      try{ const cfg = await window.db.getAll('configuracion'); cargarNombresRoles(cfg); const e = cfg.find(x=>x.id==='empresa'); if(e){ LOGO_EMPRESA = e.logo || ''; LOGO_FONDO = e.logoFondo || 'claro'; aplicarLogoLogin(); } }catch(_){}
+      try{ const cfg = await window.db.getAll('configuracion'); cargarNombresRoles(cfg); cargarFeriados(cfg); const e = cfg.find(x=>x.id==='empresa'); if(e){ LOGO_EMPRESA = e.logo || ''; LOGO_FONDO = e.logoFondo || 'claro'; aplicarLogoLogin(); } }catch(_){}
     }
   }catch(e){ console.warn('No se pudieron precargar usuarios', e); }
 }
@@ -2449,6 +2619,8 @@ async function hacerLogin(){
   document.getElementById('nav-stats').style.display = currentUserRol==='operario' ? 'none' : 'flex';
   document.getElementById('nav-facturacion').style.display = (currentUserRol==='administracion'||currentUserRol==='gerente') ? 'flex' : 'none';
   document.getElementById('nav-gestion').style.display = (currentUserRol==='administracion'||currentUserRol==='gerente') ? 'flex' : 'none';
+  document.getElementById('nav-resumen').style.display = (currentUserRol==='usuario'||currentUserRol==='administracion'||currentUserRol==='gerente') ? 'flex' : 'none';
+  document.getElementById('nav-horario').style.display = (currentUserRol==='operario'||currentUserRol==='administracion'||currentUserRol==='gerente') ? 'flex' : 'none';
   cargarDatos();
   cargarTodo(true);
 }
@@ -2603,9 +2775,10 @@ async function cargarDatos(){
       STATE.operarios = op.filter(x=>!x.eliminado);
       po.forEach(o=> PASSWORD_OVERRIDES[o.id] = o.pass);
       try{ STATE.bloqueos = currentUserRol==='administracion' ? (await window.db.getAll('bloqueos')).filter(x=>x.bloqueado) : []; }catch(e){ STATE.bloqueos = []; }
+      try{ HORARIOS = (await window.db.getAll('horarios')).filter(x=>!x.eliminado); }catch(e){ HORARIOS = []; console.warn('No se pudo leer horarios', e); }
       window._trashPr = pr.filter(x=>x.eliminado);
       vencerPresupuestos();
-      try{ const cfg = await window.db.getAll('configuracion'); cargarNombresRoles(cfg); const e = cfg.find(x=>x.id==='empresa'); LOGO_EMPRESA = (e && e.logo) || ''; LOGO_FONDO = (e && e.logoFondo) || 'claro'; aplicarLogoLogin(); }catch(_){}
+      try{ const cfg = await window.db.getAll('configuracion'); cargarNombresRoles(cfg); cargarFeriados(cfg); const e = cfg.find(x=>x.id==='empresa'); LOGO_EMPRESA = (e && e.logo) || ''; LOGO_FONDO = (e && e.logoFondo) || 'claro'; aplicarLogoLogin(); }catch(_){}
     }
   }catch(e){
     console.warn('No se pudo leer Firebase, se trabaja en memoria', e);
@@ -2645,6 +2818,7 @@ async function refrescarDatos(){
       STATE.operarios = op.filter(x=>!x.eliminado);
       po.forEach(o=> PASSWORD_OVERRIDES[o.id] = o.pass);
       try{ STATE.bloqueos = currentUserRol==='administracion' ? (await window.db.getAll('bloqueos')).filter(x=>x.bloqueado) : []; }catch(e){ STATE.bloqueos = []; }
+      try{ HORARIOS = (await window.db.getAll('horarios')).filter(x=>!x.eliminado); }catch(e){ HORARIOS = []; console.warn('No se pudo leer horarios', e); }
       window._trashPr = pr.filter(x=>x.eliminado);
       vencerPresupuestos();
     }
@@ -2742,11 +2916,15 @@ function irA(seccion){
   document.getElementById('nav-planificacion').classList.toggle('active', seccion==='planificacion');
   document.getElementById('nav-facturacion').classList.toggle('active', seccion==='facturacion');
   document.getElementById('nav-gestion').classList.toggle('active', seccion==='gestion');
+  document.getElementById('nav-horario').classList.toggle('active', seccion==='horario');
+  document.getElementById('nav-resumen').classList.toggle('active', seccion==='resumen');
   if(seccion==='proyectos'){ showScreen('scr-proyectos'); renderProyectos(); }
   if(seccion==='stats'){ showScreen('scr-stats'); renderStats(); }
   if(seccion==='planificacion'){ showScreen('scr-planificacion'); if(typeof irAHoy==='function') irAHoy(); if(typeof cargarTodo==='function') cargarTodo(); }
   if(seccion==='facturacion'){ showScreen('scr-facturacion'); renderAdmin(); }
   if(seccion==='gestion'){ showScreen('scr-gestion'); renderGestion(); }
+  if(seccion==='resumen'){ showScreen('scr-resumen'); rs_filtro = rsVeTodos() ? 'pendiente' : 'todos'; renderResumenes(); rsRecargar(); }
+  if(seccion==='horario'){ showScreen('scr-horario'); hz_op = null; hz_mes = ymd(new Date()).slice(0,7); hzRecargar(); }
 }
 
 /* ==================== PROYECTOS ==================== */
@@ -7806,7 +7984,7 @@ function tarjetaAsignacionHTML(a, f){
     return `
       <div class="asig-card tipo-evento" onclick="event.stopPropagation();abrirResumen('${a.id}','${f}')">
         <div class="asig-cliente">${titulo.replace(/</g,'&lt;')}</div>
-        <div class="asig-nro">Evento${diaTagHTML(a,f)}${Array.isArray(a.invitados)?` · 🧑‍🤝‍🧑 ${a.invitados.length}`:''}</div>
+        <div class="asig-nro">Evento${diaTagHTML(a,f)}${Array.isArray(a.invitados)?` · ${a.invitados.length} invitado${a.invitados.length===1?'':'s'}`:''}</div>
         ${horarioEv}
         ${a.detalle ? `<div class="asig-motivo">${a.detalle.replace(/</g,'&lt;')}</div>` : ''}
       </div>`;
@@ -7942,16 +8120,18 @@ function renderVistaLista(){
     const cantAusencia = asigs.filter(a=>a.tipo==='ausencia').length;
     const cantEvento = asigs.filter(a=>a.tipo==='evento').length;
     const cantTrabajo = asigs.length - cantAusencia - cantEvento;
-    html += `<div class="lista-dia${hoy?' hoy':''}" id="col-${f}">
+    html += `<div class="lista-dia${hoy?' hoy':''}${feriadoDe(f)&&feriadoDe(f)[1]==='f'?' feriado':''}" id="col-${f}">
       <div class="lista-dia-head" onclick="onClickDia('${f}')">
         <span class="lista-dia-nombre">${nombreDiaSemana(d)}${hoy?' · hoy':''}</span>
         <span class="lista-dia-fecha">${formatoCorto(d)}</span>
+        ${feriadoPillHTML(f)}
         ${cantTrabajo>0?`<span class="badge-cantidad">${cantTrabajo}</span>`:''}
         ${cantAusencia>0?`<span class="badge-ausencia">${cantAusencia}</span>`:''}${cantEvento>0?`<span class="badge-ausencia" style="background:#d97706">📌${cantEvento}</span>`:''}
         <button class="btn-add-dia" style="margin-left:auto" onclick="event.stopPropagation();abrirModalTipo('${f}')">+</button>
       </div>
       <div class="lista-dia-items">
-        ${asigs.length ? asigs.map(a=>filaListaHTML(a,f)).join('') : `<div class="lista-vacio">Sin trabajos</div>`}
+        ${feriadoFilaHTML(f)}
+        ${asigs.length ? asigs.map(a=>filaListaHTML(a,f)).join('') : (feriadoDe(f) ? '' : `<div class="lista-vacio">Sin trabajos</div>`)}
       </div>
     </div>`;
   }
@@ -7992,7 +8172,7 @@ function renderVistaCalendario(){
            </div>`
         : (asigs.length===1 ? `<div class="scroll-controls"><button onclick="event.stopPropagation();abrirModalDia('${f}')">⛶</button></div>` : '');
       html += `
-        <div class="day-col${hoy?' hoy':''}" id="col-${f}"
+        <div class="day-col${hoy?' hoy':''}${feriadoDe(f)&&feriadoDe(f)[1]==='f'?' feriado':''}" id="col-${f}"
              ondragover="onDragOverDia(event,'${f}')" ondragleave="onDragLeaveDia(event,'${f}')"
              ondrop="onDropDia(event,'${f}')">
           <div class="day-head" onclick="onClickDia('${f}')">
@@ -8000,6 +8180,7 @@ function renderVistaCalendario(){
             ${cantTrabajo>0 ? `<span class="badge-cantidad">${cantTrabajo}</span>` : ''}${cantAusencia>0 ? `<span class="badge-ausencia">${cantAusencia}</span>` : ''}${cantEvento>0 ? `<span class="badge-ausencia" style="background:#d97706">📌${cantEvento}</span>` : ''}
             <button class="btn-add-dia" title="Cargar servicio o ausencia" onclick="event.stopPropagation();abrirModalTipo('${f}')">+</button>
           </div>
+          ${feriadoTagHTML(f)}
           <div class="day-body" id="body-${f}">${cuerpo}</div>
           ${controles}
           ${obraSeleccionadaId ? `<div class="day-drop-hint" onclick="onClickDia('${f}')">Tocá para asignar acá</div>` : ''}
@@ -8920,6 +9101,723 @@ try{ const lc=localStorage.getItem('logo_empresa_cache'); if(lc && !LOGO_EMPRESA
 aplicarLogoLogin();
 aplicarNombresRoles();
 cargarUsuariosRecordados();
+
+/* ==================== FERIADOS DE ARGENTINA ==================== */
+/* 'f' = feriado · 'n' = día no laborable (puente turístico / Jueves Santo). Administración puede agregar, cambiar o quitar desde Carga horaria. */
+const FERIADOS_BASE = {
+  '2026-01-01':['Año Nuevo','f'],'2026-02-16':['Carnaval','f'],'2026-02-17':['Carnaval','f'],
+  '2026-03-23':['Día no laborable (turístico)','n'],'2026-03-24':['Día de la Memoria','f'],
+  '2026-04-02':['Malvinas · Jueves Santo','f'],'2026-04-03':['Viernes Santo','f'],
+  '2026-05-01':['Día del Trabajo','f'],'2026-05-25':['Revolución de Mayo','f'],
+  '2026-06-15':['Paso a la Inmortalidad de Güemes','f'],'2026-06-20':['Paso a la Inmortalidad de Belgrano','f'],
+  '2026-07-09':['Día de la Independencia','f'],'2026-07-10':['Día no laborable (turístico)','n'],
+  '2026-08-17':['Paso a la Inmortalidad de San Martín','f'],'2026-10-12':['Diversidad Cultural','f'],
+  '2026-11-23':['Día de la Soberanía Nacional','f'],'2026-12-07':['Día no laborable (turístico)','n'],
+  '2026-12-08':['Inmaculada Concepción','f'],'2026-12-25':['Navidad','f'],
+  '2027-01-01':['Año Nuevo','f'],'2027-02-08':['Carnaval','f'],'2027-02-09':['Carnaval','f'],
+  '2027-03-24':['Día de la Memoria','f'],'2027-03-26':['Viernes Santo','f'],'2027-04-02':['Malvinas','f'],
+  '2027-05-01':['Día del Trabajo','f'],'2027-05-25':['Revolución de Mayo','f'],
+  '2027-06-20':['Paso a la Inmortalidad de Belgrano','f'],'2027-06-21':['Paso a la Inmortalidad de Güemes','f'],
+  '2027-07-09':['Día de la Independencia','f'],'2027-08-16':['Paso a la Inmortalidad de San Martín','f'],
+  '2027-10-11':['Diversidad Cultural','f'],'2027-12-08':['Inmaculada Concepción','f'],'2027-12-25':['Navidad','f']
+};
+const FERIADOS_BASE_ANIOS = ['2026','2027'];
+const FERIADOS_FIJOS = {'01-01':'Año Nuevo','03-24':'Día de la Memoria','04-02':'Malvinas','05-01':'Día del Trabajo','05-25':'Revolución de Mayo','06-20':'Día de la Bandera','07-09':'Día de la Independencia','12-08':'Inmaculada Concepción','12-25':'Navidad'};
+let FERIADOS_CUSTOM = {};
+function cargarFeriados(cfg){ const x=(cfg||[]).find(c=>c.id==='feriados'); FERIADOS_CUSTOM = (x && x.fechas) || {}; }
+function feriadoDe(f){
+  if(Object.prototype.hasOwnProperty.call(FERIADOS_CUSTOM, f)) return FERIADOS_CUSTOM[f];
+  if(FERIADOS_BASE[f]) return FERIADOS_BASE[f];
+  if(!FERIADOS_BASE_ANIOS.includes(f.slice(0,4)) && FERIADOS_FIJOS[f.slice(5)]) return [FERIADOS_FIJOS[f.slice(5)],'f'];
+  return null;
+}
+function feriadosDelAnio(y){
+  const ks = new Set([...Object.keys(FERIADOS_BASE), ...Object.keys(FERIADOS_CUSTOM)].filter(k=>k.startsWith(y)));
+  if(!FERIADOS_BASE_ANIOS.includes(String(y))) Object.keys(FERIADOS_FIJOS).forEach(k=>ks.add(y+'-'+k));
+  return [...ks].filter(k=>feriadoDe(k)).sort();
+}
+function feriadoTagHTML(f){
+  const fe = feriadoDe(f); if(!fe) return '';
+  return `<div class="fer-tag ${fe[1]==='n'?'nolab':''}" title="${fe[0]}">${fe[0]}</div>`;
+}
+function feriadoPillHTML(f){
+  const fe = feriadoDe(f); if(!fe) return '';
+  return `<span class="fer-pill ${fe[1]==='n'?'nolab':''}">${fe[1]==='n'?'NO LABORABLE':'FERIADO'}</span><span class="fer-nombre ${fe[1]==='n'?'nolab':''}">${fe[0]}</span>`;
+}
+function feriadoFilaHTML(f){
+  const fe = feriadoDe(f); if(!fe) return '';
+  return '';
+}
+
+/* ==================== CARGA HORARIA ==================== */
+let HORARIOS = [];
+let hz_mes = ymd(new Date()).slice(0,7);
+let hz_op = null;            // persona que se está viendo
+let hz_verFeriados = false;
+const HZ_TIPOS = [
+  {k:'', t:'—'},
+  {k:'trabajado', t:'Trabajado', trab:true},
+  {k:'feriado', t:'Feriado'},
+  {k:'feriado_trab', t:'Feriado trabajado', trab:true},
+  {k:'enfermedad', t:'Ausencia: enfermedad'},
+  {k:'vacaciones', t:'Vacaciones'},
+  {k:'ausencia', t:'Ausencia: otro motivo'},
+  {k:'franco', t:'Franco'}
+];
+const HZ_DOW = ['dom','lun','mar','mié','jue','vie','sáb'];
+const HZ_MESES = ['Enero','Febrero','Marzo','Abril','Mayo','Junio','Julio','Agosto','Septiembre','Octubre','Noviembre','Diciembre'];
+function hzEsc(s){ return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+function hzAdmin(){ return currentUserRol==='administracion'; }
+function hzVeTodos(){ return currentUserRol==='administracion' || currentUserRol==='gerente'; }
+function hzDocId(op, mes){ return 'hor_'+op+'_'+mes; }
+function hzDoc(op, mes, crear){
+  let d = HORARIOS.find(x=>x.id===hzDocId(op,mes));
+  if(!d && crear){ d = { id:hzDocId(op,mes), operarioId:op, mes, dias:{}, cerrado:false, log:[] }; HORARIOS.push(d); }
+  return d || null;
+}
+function hzEditable(doc){
+  if(hzAdmin()) return true;
+  if(currentUserRol==='operario') return hz_op===currentOperarioId && !(doc && doc.cerrado);
+  return false;
+}
+function hzTipoEfectivo(doc, dia){
+  const d = doc && doc.dias && doc.dias[dia];
+  if(d && d.tipo) return d.tipo;
+  const fe = feriadoDe(dia);
+  return (fe && fe[1]==='f') ? 'feriado' : '';
+}
+function hzMin(t){ if(!t) return null; const m=/^(\d{1,2}):(\d{2})/.exec(t); return m ? (+m[1])*60+(+m[2]) : null; }
+function hzHoras(doc, dia){
+  const tipo = hzTipoEfectivo(doc, dia);
+  const T = HZ_TIPOS.find(x=>x.k===tipo);
+  if(!T || !T.trab) return 0;
+  const d = doc.dias[dia]||{};
+  const e = hzMin(d.entrada), s = hzMin(d.salida);
+  if(e==null || s==null) return 0;
+  let m = s - e; if(m<0) m += 1440;
+  return m/60;
+}
+/* Horas normales y extras de un día:
+   lun-jue después de las 17:00 y vie después de las 16:00 -> extra x1,5 / sábado hasta las 12 -> x1,5 / sábado después de las 12, domingo y feriado trabajado -> x2 */
+function hzDesglose(doc, dia){
+  const out = { n:0, e50:0, e100:0 };
+  const tipo = hzTipoEfectivo(doc, dia), T = HZ_TIPOS.find(x=>x.k===tipo);
+  if(!T || !T.trab) return out;
+  const d = (doc.dias && doc.dias[dia]) || {};
+  const e = hzMin(d.entrada), s0 = hzMin(d.salida);
+  if(e==null || s0==null) return out;
+  const sl = s0<e ? s0+1440 : s0;
+  const ov = (a,b,c,d2)=> Math.max(0, Math.min(b,d2)-Math.max(a,c))/60;
+  const dw = hzDow(dia);
+  const fer = feriadoDe(dia);
+  if(tipo==='feriado_trab' || dw===0 || (fer && fer[1]==='f')){ out.e100 = (sl-e)/60; return out; }   // feriado = igual que domingo (x2)
+  if(dw===6){ out.e50 = ov(e,sl,0,720); out.e100 = ov(e,sl,720,3000); return out; }
+  const fin = dw===5 ? 16*60 : 17*60;
+  out.n = ov(e,sl,0,fin); out.e50 = ov(e,sl,fin,3000);
+  return out;
+}
+function hzFmt(h){ if(!h) return '—'; const m=Math.round(h*60); return Math.floor(m/60)+':'+String(m%60).padStart(2,'0')+' hs'; }
+function hzDiasDelMes(mes){
+  const [y,m] = mes.split('-').map(Number);
+  const n = new Date(y, m, 0).getDate(), out=[];
+  for(let i=1;i<=n;i++) out.push(mes+'-'+String(i).padStart(2,'0'));
+  return out;
+}
+function hzDow(dia){ const [y,m,d]=dia.split('-').map(Number); return new Date(y,m-1,d).getDay(); }
+function hzResumen(doc, mes){
+  const r = { trab:0, horas:0, feriados:0, ferTrab:0, aus:0, vac:0, franco:0, cargados:0, n:0, e50:0, e100:0 };
+  hzDiasDelMes(mes).forEach(dia=>{
+    const t = hzTipoEfectivo(doc, dia);
+    if(t){ r.cargados++; const g = hzDesglose(doc||{dias:{}}, dia); r.n += g.n; r.e50 += g.e50; r.e100 += g.e100; }
+    if(t==='trabajado'){ r.trab++; r.horas += hzHoras(doc,dia); }
+    else if(t==='feriado_trab'){ r.ferTrab++; r.trab++; r.horas += hzHoras(doc,dia); }
+    else if(t==='feriado') r.feriados++;
+    else if(t==='enfermedad' || t==='ausencia') r.aus++;
+    else if(t==='vacaciones') r.vac++;
+    else if(t==='franco') r.franco++;
+  });
+  r.eq = r.n + r.e50*1.5 + r.e100*2;
+  return r;
+}
+const _hzTimers = {};
+function hzGuardar(doc){
+  clearTimeout(_hzTimers[doc.id]);
+  const el = document.getElementById('hz-estado'); if(el) el.textContent = 'Guardando…';
+  _hzTimers[doc.id] = setTimeout(async ()=>{
+    await guardarEnDB('horarios', doc);
+    const e2 = document.getElementById('hz-estado'); if(e2) e2.textContent = '✔ Guardado';
+  }, 500);
+}
+function hzLog(doc, dia, campo, antes, despues){
+  if(currentUserRol==='operario') return;   // el operario carga lo suyo; se registran los cambios de Administración
+  doc.log = doc.log || [];
+  doc.log.push({ ts: Date.now(), por: currentUser, dia, campo, antes: antes==null?'':String(antes), despues: despues==null?'':String(despues) });
+  if(doc.log.length>200) doc.log = doc.log.slice(-200);
+}
+function hzSet(dia, campo, valor){
+  const doc = hzDoc(hz_op, hz_mes, true);
+  if(!hzEditable(doc)){ toast('Este mes está cerrado'); renderHorario(); return; }
+  const d = doc.dias[dia] ? {...doc.dias[dia]} : {};
+  const antes = d[campo];
+  if(campo==='tipo'){
+    const T = HZ_TIPOS.find(x=>x.k===valor);
+    if(T && T.trab && !d.entrada && !d.salida){ const b = hzDefault(dia); if(b.e){ d.entrada = b.e; d.salida = b.s; } }
+    if(T && !T.trab){ delete d.entrada; delete d.salida; }
+  }
+  d[campo] = valor;
+  doc.dias[dia] = d;
+  hzLog(doc, dia, campo, antes, valor);
+  hzGuardar(doc);
+  renderHorario();
+  if(hz_dia) hzSheetRender();
+}
+function hzCompletarDias(dias){
+  const doc = hzDoc(hz_op, hz_mes, true);
+  if(!hzEditable(doc)){ toast('Este mes está cerrado'); return; }
+  let n = 0;
+  dias.forEach(dia=>{
+    const dw = hzDow(dia);
+    if(dw===0 || dw===6) return;
+    if(hzTipoEfectivo(doc, dia)) return;     // no pisa lo ya cargado ni los feriados
+    const fe = feriadoDe(dia); if(fe && fe[1]==='f') return;
+    const b = hzDefault(dia);
+    doc.dias[dia] = { tipo:'trabajado', entrada:b.e, salida:b.s };
+    hzLog(doc, dia, 'tipo', '', 'trabajado'); n++;
+  });
+  if(n) hzGuardar(doc);
+  toast(n ? 'Se completaron '+n+' día'+(n===1?'':'s')+' (lun a vie)' : 'No había días sin cargar');
+  renderHorario();
+}
+function hzCompletarSemana(i){ hzCompletarDias(hzSemanas(hz_mes)[i]||[]); }
+function hzCompletarMes(){ hzCompletarDias(hzDiasDelMes(hz_mes)); }
+function hzSemanas(mes){
+  const sem = []; let act = [];
+  hzDiasDelMes(mes).forEach(dia=>{
+    if(hzDow(dia)===1 && act.length){ sem.push(act); act=[]; }
+    act.push(dia);
+  });
+  if(act.length) sem.push(act);
+  return sem;
+}
+function hzCambiarMes(delta){
+  let [y,m] = hz_mes.split('-').map(Number);
+  m += delta; if(m<1){ m=12; y--; } if(m>12){ m=1; y++; }
+  hz_mes = y+'-'+String(m).padStart(2,'0');
+  renderHorario();
+}
+function hzNavHTML(){
+  const [y,m] = hz_mes.split('-').map(Number);
+  return `<div class="hz-mes"><button class="btn-tool" onclick="hzCambiarMes(-1)">‹</button><b>${HZ_MESES[m-1]} ${y}</b><button class="btn-tool" onclick="hzCambiarMes(1)">›</button></div>`;
+}
+function hzVerPersona(op){ hz_op = op; hz_verFeriados = false; renderHorario(); }
+function hzVolver(){ hz_op = null; renderHorario(); }
+
+function hzDefault(dia){
+  const dw = hzDow(dia);
+  if(dw>=1 && dw<=4) return { e:'08:00', s:'17:00' };
+  if(dw===5) return { e:'08:00', s:'16:00' };
+  return { e:'', s:'' };      // sábado y domingo: opcional, se carga a mano
+}
+let hz_dia = null;
+function hzCeldaTexto(doc, dia){
+  const t = hzTipoEfectivo(doc, dia);
+  if(!t) return '';
+  const h = hzHoras(doc, dia);
+  if(t==='trabajado') return h ? hzCorto(h) : '⏱';
+  if(t==='feriado_trab') return 'Fer'+(h?hzCorto(h):'');
+  if(t==='feriado') return 'Fer.';
+  if(t==='enfermedad') return '🤒';
+  if(t==='vacaciones') return '🏖️';
+  if(t==='ausencia') return 'Aus.';
+  if(t==='franco') return 'Fr.';
+  return '';
+}
+function hzCorto(h){ const m=Math.round(h*60); const mm=m%60; return Math.floor(m/60)+(mm?':'+String(mm).padStart(2,'0'):'')+'h'; }
+function hzClaseTipo(t){
+  if(t==='trabajado') return 't-trab';
+  if(t==='feriado' || t==='feriado_trab') return 't-fer';
+  if(t==='vacaciones') return 't-vac';
+  if(t==='enfermedad' || t==='ausencia') return 't-aus';
+  if(t==='franco') return 't-fr';
+  return '';
+}
+function hzDiaNombre(dia){ return ['DOMINGO','LUNES','MARTES','MIÉRCOLES','JUEVES','VIERNES','SÁBADO'][hzDow(dia)]; }
+function hzFilaTexto(doc, dia){
+  const t = hzTipoEfectivo(doc, dia); if(!t) return null;
+  const d = (doc&&doc.dias[dia])||{}, T = HZ_TIPOS.find(x=>x.k===t)||{t:t};
+  const h = hzHoras(doc, dia);
+  const hor = (T.trab && d.entrada && d.salida) ? ` · ${d.entrada}hs a ${d.salida}hs` : '';
+  const tot = h ? ` · ${hzCorto(h)}` : '';
+  return `<b>${T.t}</b><span>${hor}${tot}${d.obs?' · '+hzEsc(d.obs):''}</span>`;
+}
+function hzVistaPersona(){
+  const doc = hzDoc(hz_op, hz_mes, false);
+  const edit = hzEditable(doc);
+  const r = hzResumen(doc, hz_mes);
+  const hoy = ymd(new Date());
+  let h = '';
+  if(hzVeTodos()) h += `<div style="margin-bottom:8px"><button class="btn-tool" onclick="hzVolver()">← Todos los operarios</button> <b style="margin-left:6px">${hzEsc(nombreOperario(hz_op))}</b></div>`;
+  h += hzNavHTML();
+  if(doc && doc.cerrado) h += `<div class="hz-cerrado">🔒 Mes cerrado por Administración${currentUserRol==='operario'?': ya no se puede modificar':''}${hzAdmin()?' (como Administración podés corregir, queda registrado)':''}.</div>`;
+  h += `<div class="hz-resumen">
+    <div><b>${r.trab}</b><span>Días</span></div>
+    <div><b>${hzCorto(r.horas)||'0h'}</b><span>Horas</span></div>
+    <div><b>${r.feriados+r.ferTrab}</b><span>Feriados</span></div>
+    <div><b>${r.aus}</b><span>Ausencias</span></div>
+    <div><b>${r.vac}</b><span>Vacac.</span></div>
+  </div>
+  <div class="hz-resumen hz-res2">
+    <div><b>${hzCorto(r.n)||'0h'}</b><span>Normales</span></div>
+    <div><b>${hzCorto(r.e50)||'0h'}</b><span>Extra ×1,5</span></div>
+    <div><b>${hzCorto(r.e100)||'0h'}</b><span>Extra ×2</span></div>
+    <div><b>${hzCorto(r.eq)||'0h'}</b><span>Equivalentes</span></div>
+  </div>`;
+  if(edit) h += `<div class="hz-base"><div>Por defecto: <b>lun a jue 8:00 a 17:00</b> · <b>vie 8:00 a 16:00</b> · sáb y dom opcional</div><button class="btn-tool" onclick="hzCompletarMes()">Completar el mes</button></div>`;
+  hzSemanas(hz_mes).forEach((dias, i)=>{
+    const horasSem = dias.reduce((t,dia)=>t+hzHoras(doc,dia),0);
+    h += `<div class="hz-sem"><span>Semana ${i+1}${horasSem?' · '+hzFmt(horasSem):''}</span>${edit?`<button class="btn-tool" onclick="hzCompletarSemana(${i})">Completar semana</button>`:''}</div>`;
+    dias.forEach(dia=>{
+      const t = hzTipoEfectivo(doc, dia), dw = hzDow(dia), fe = feriadoDe(dia);
+      const fila = hzFilaTexto(doc, dia);
+      const hs = hzHoras(doc, dia);
+      h += `<div class="hz-ld ${dia===hoy?'hoy':''}" onclick="hzAbrirDia('${dia}')">
+        <div class="hz-ld-head"><span class="nom">${hzDiaNombre(dia)}${dia===hoy?' · HOY':''}</span><span class="fec">${dia.slice(8)}/${dia.slice(5,7)}</span>
+          ${fe?`<span class="hz-pill ${fe[1]==='n'?'nolab':''}">${fe[1]==='n'?'NO LABORABLE':'FERIADO'}</span><span class="fer-nombre ${fe[1]==='n'?'nolab':''}">${hzEsc(fe[0])}</span>`:''}
+          ${hs?`<span class="hz-pill azul">${hzCorto(hs)}</span>`:''}${(()=>{ const g=hzDesglose(doc||{dias:{}},dia); return (g.e50?`<span class="hz-pill ext">+${hzCorto(g.e50)} ×1,5</span>`:'')+(g.e100?`<span class="hz-pill ext2">+${hzCorto(g.e100)} ×2</span>`:''); })()}
+          <button class="hz-mas" onclick="event.stopPropagation();hzAbrirDia('${dia}')">${fila?'✎':'+'}</button></div>
+        <div class="hz-ld-body">
+          ${fila?`<div class="hz-fila ${hzClaseTipo(t).replace('t-','c-')}">${fila}</div>`:((dw===0||dw===6||fe)?'':'<div class="hz-vacio">Sin cargar</div>')}
+          ${!fila && (dw===0||dw===6) && !fe ? '<div class="hz-vacio">Sin cargar (opcional)</div>' : ''}
+        </div>
+      </div>`;
+    });
+  });
+  h += `<div id="hz-estado" style="font-size:11.5px;color:var(--text3);margin:8px 2px 0">${doc?'✔ Guardado':'Todavía no cargaste nada este mes'}</div>`;
+  if(hzVeTodos() && doc && (doc.log||[]).length){
+    h += `<details class="hz-log"><summary>Historial de cambios de Administración (${doc.log.length})</summary>` +
+      doc.log.slice().reverse().slice(0,40).map(l=>`<div>${new Date(l.ts).toLocaleString('es-AR')} · ${hzEsc(nombreUsuario(l.por)||l.por)} · ${l.dia.slice(8)}/${l.dia.slice(5,7)} · ${hzEsc(l.campo)}: «${hzEsc(l.antes)}» → «${hzEsc(l.despues)}»</div>`).join('') + `</details>`;
+  }
+  if(hzVeTodos()) h += `<div style="margin-top:12px"><button class="btn-tool" onclick="hzPdfPersona('${hz_op}')">📄 PDF de este mes</button></div>`;
+  return h;
+}
+/* Hoja para cargar un día */
+function hzAbrirDia(dia){ hz_dia = dia; hzSheetRender(); document.getElementById('hz-sheet').classList.add('open'); }
+function hzCerrarDia(){ hz_dia = null; document.getElementById('hz-sheet').classList.remove('open'); }
+function hzSheetRender(){
+  const box = document.getElementById('hz-sheet'); if(!box || !hz_dia) return;
+  const dia = hz_dia, doc = hzDoc(hz_op, hz_mes, false), edit = hzEditable(doc);
+  const tipo = hzTipoEfectivo(doc, dia), T = HZ_TIPOS.find(x=>x.k===tipo)||HZ_TIPOS[0];
+  const d = (doc&&doc.dias[dia])||{}, fe = feriadoDe(dia), dw = hzDow(dia), dis = edit?'':'disabled';
+  const nombresDow = ['Domingo','Lunes','Martes','Miércoles','Jueves','Viernes','Sábado'];
+  const selTipo = `<label class="hz-nota-lbl">Tipo de día<select class="hz-sel ${hzClaseTipo(tipo)}" ${dis} onchange="hzSet('${dia}','tipo',this.value)">${HZ_TIPOS.map(x=>`<option value="${x.k}" ${x.k===tipo?'selected':''}>${x.k?x.t:'Elegir...'}</option>`).join('')}</select></label>`;
+  box.innerHTML = `<div class="hz-sheet">
+    <div class="hz-sheet-tit"><div><b>${nombresDow[dw]} ${dia.slice(8)}/${dia.slice(5,7)}</b>${fe?`<div class="hz-sheet-fer ${fe[1]==='n'?'nolab':''}">${fe[1]==='n'?'No laborable':'Feriado'} · ${hzEsc(fe[0])}</div>`:''}</div><button class="icon-x" onclick="hzCerrarDia()">✕</button></div>
+    <div style="margin-bottom:12px">${selTipo}</div>
+    ${T.trab ? `<div class="hz-horas">
+      <label>Entrada<input type="time" ${dis} value="${d.entrada||''}" onchange="hzSet('${dia}','entrada',this.value)"></label>
+      <label>Salida<input type="time" ${dis} value="${d.salida||''}" onchange="hzSet('${dia}','salida',this.value)"></label>
+      <div class="hz-horas-tot">${hzHoras(doc,dia)?hzFmt(hzHoras(doc,dia)):'Cargá entrada y salida'}${(()=>{ const g=hzDesglose(doc||{dias:{}},dia); if(!hzHoras(doc,dia)) return ''; return `<div style="font-size:11.5px;font-weight:600;color:var(--text2);margin-top:2px">${g.n?hzCorto(g.n)+' normales':''}${g.n&&(g.e50||g.e100)?' · ':''}${g.e50?hzCorto(g.e50)+' extra ×1,5':''}${g.e50&&g.e100?' · ':''}${g.e100?hzCorto(g.e100)+' extra ×2':''}</div>`; })()}</div>
+    </div>` : ''}
+    <label class="hz-nota-lbl">Observación<input type="text" ${dis} placeholder="Opcional" value="${hzEsc(d.obs||'')}" onchange="hzSet('${dia}','obs',this.value)"></label>
+    <div style="display:flex;gap:8px;margin-top:12px">
+      ${edit && tipo ? `<button class="btn secondary" onclick="hzLimpiarDia('${dia}')">Borrar el día</button>` : ''}
+      <button class="btn" onclick="hzCerrarDia()">Listo</button>
+    </div>
+  </div>`;
+}
+function hzLimpiarDia(dia){
+  const doc = hzDoc(hz_op, hz_mes, true);
+  if(!hzEditable(doc)) return;
+  const antes = doc.dias[dia] ? doc.dias[dia].tipo : '';
+  delete doc.dias[dia];
+  hzLog(doc, dia, 'tipo', antes, '');
+  hzGuardar(doc); renderHorario(); hzSheetRender();
+}
+function hzOperariosLista(){ return (STATE.operarios||[]).filter(o=>!o.eliminado).slice().sort((a,b)=>(a.nombre||'').localeCompare(b.nombre||'')); }
+function hzVistaAdmin(){
+  const ops = hzOperariosLista();
+  let h = hzNavHTML();
+  h += `<div class="hz-tools">
+    <button class="btn-tool" onclick="hz_verFeriados=!hz_verFeriados;renderHorario()">Feriados</button>
+    <button class="btn-tool" onclick="hzExcel()">📗 Excel del mes</button>
+    ${hzAdmin()?`<button class="btn-tool" onclick="hzCerrarTodos(true)">🔒 Cerrar el mes (todos)</button><button class="btn-tool" onclick="hzCerrarTodos(false)">🔓 Reabrir (todos)</button>`:''}
+  </div>`;
+  if(hz_verFeriados) h += hzFeriadosEditorHTML();
+  h += `<div class="hz-tabla"><div class="hz-th"><span>Operario</span><span>Días</span><span>Horas</span><span>Extras</span><span>Aus.</span><span>Estado</span></div>`;
+  h += ops.map(o=>{
+    const doc = hzDoc(o.id, hz_mes, false);
+    const r = hzResumen(doc, hz_mes);
+    return `<div class="hz-tr" onclick="hzVerPersona('${o.id}')">
+      <span><b>${hzEsc(o.nombre)}</b></span><span>${r.trab}</span><span>${hzFmt(r.horas)}</span><span>${(r.e50+r.e100)?hzCorto(r.e50+r.e100):'—'}</span><span>${r.aus}</span>
+      <span>${doc&&doc.cerrado?'🔒 Cerrado':(doc?'Abierto':'Sin cargar')}${hzAdmin()?` <button class="btn-tool" style="padding:3px 8px" onclick="event.stopPropagation();hzCerrar('${o.id}',${!(doc&&doc.cerrado)})">${doc&&doc.cerrado?'Reabrir':'Cerrar'}</button>`:''}</span>
+    </div>`;
+  }).join('') || '<div class="empty-mini">No hay operarios cargados.</div>';
+  h += `</div>`;
+  return h;
+}
+function hzCerrar(op, cerrar){
+  if(!hzAdmin()) return;
+  const doc = hzDoc(op, hz_mes, true);
+  doc.cerrado = !!cerrar; doc.cerradoPor = currentUser; doc.cerradoTs = Date.now();
+  hzLog(doc, hz_mes+'-01', 'mes', cerrar?'abierto':'cerrado', cerrar?'cerrado':'abierto');
+  guardarEnDB('horarios', doc);
+  toast(cerrar?'Mes cerrado':'Mes reabierto');
+  renderHorario();
+}
+function hzCerrarTodos(cerrar){
+  if(!hzAdmin()) return;
+  if(!confirm((cerrar?'¿Cerrar':'¿Reabrir')+' '+HZ_MESES[+hz_mes.slice(5)-1]+' '+hz_mes.slice(0,4)+' para todos los operarios?')) return;
+  hzOperariosLista().forEach(o=>{
+    const doc = hzDoc(o.id, hz_mes, true);
+    doc.cerrado = !!cerrar; doc.cerradoPor = currentUser; doc.cerradoTs = Date.now();
+    guardarEnDB('horarios', doc);
+  });
+  toast(cerrar?'Mes cerrado para todos':'Mes reabierto para todos');
+  renderHorario();
+}
+function hzFeriadosEditorHTML(){
+  const y = hz_mes.slice(0,4);
+  const lista = feriadosDelAnio(y);
+  return `<div class="hz-fer">
+    <div class="section-head" style="margin-bottom:6px">Feriados ${y} <span style="font-weight:500;color:var(--text2)">(se marcan en Planificación y en la Carga horaria)</span></div>
+    ${lista.map(f=>{ const fe=feriadoDe(f); return `<div class="hz-fer-row"><span>${f.slice(8)}/${f.slice(5,7)} ${HZ_DOW[hzDow(f)]}</span><span>${hzEsc(fe[0])}${fe[1]==='n'?' <i>(no laborable)</i>':''}</span>${hzAdmin()?`<button class="mini-del" onclick="hzQuitarFeriado('${f}')">✕</button>`:''}</div>`; }).join('')}
+    ${hzAdmin()?`<div class="hz-fer-add"><input type="date" id="hz-fer-f" min="${y}-01-01" max="${y}-12-31"><input type="text" id="hz-fer-n" placeholder="Nombre"><select id="hz-fer-t"><option value="f">Feriado</option><option value="n">No laborable</option></select><button class="btn-tool" onclick="hzAgregarFeriado()">+ Agregar</button></div>`:''}
+  </div>`;
+}
+async function hzGuardarFeriados(){
+  await guardarEnDB('configuracion', { id:'feriados', fechas: FERIADOS_CUSTOM });
+}
+function hzAgregarFeriado(){
+  const f = document.getElementById('hz-fer-f').value, n = (document.getElementById('hz-fer-n').value||'').trim(), t = document.getElementById('hz-fer-t').value;
+  if(!f || !n){ toast('Poné la fecha y el nombre'); return; }
+  FERIADOS_CUSTOM[f] = [n, t];
+  hzGuardarFeriados(); renderHorario(); try{ renderCalendario(); }catch(_){}
+}
+function hzQuitarFeriado(f){
+  if(!confirm('¿Quitar este feriado del calendario?')) return;
+  if(FERIADOS_BASE[f] || FERIADOS_FIJOS[f.slice(5)]) FERIADOS_CUSTOM[f] = null; else delete FERIADOS_CUSTOM[f];
+  hzGuardarFeriados(); renderHorario(); try{ renderCalendario(); }catch(_){}
+}
+function renderHorario(){
+  const cont = document.getElementById('hz-content'); if(!cont) return;
+  const sub = document.getElementById('hz-sub');
+  if(currentUserRol==='operario'){
+    hz_op = currentOperarioId;
+    if(sub) sub.textContent = nombreOperario(hz_op);
+    cont.innerHTML = hzVistaPersona();
+  } else if(hzVeTodos()){
+    if(sub) sub.textContent = hz_op ? nombreOperario(hz_op) : 'Todos los operarios';
+    cont.innerHTML = hz_op ? hzVistaPersona() : hzVistaAdmin();
+  } else {
+    cont.innerHTML = '<div class="empty-mini">Esta sección es para operarios.</div>';
+  }
+}
+async function hzRecargar(){
+  try{ if(window.db) HORARIOS = (await window.db.getAll('horarios')).filter(x=>!x.eliminado); }catch(e){ console.warn('No se pudo leer horarios', e); }
+  renderHorario();
+}
+function hzExcel(){
+  if(!window.XLSX){ toast('No se pudo cargar el módulo de Excel'); return; }
+  const ops = hzOperariosLista();
+  const resumen = ops.map(o=>{ const doc=hzDoc(o.id,hz_mes,false), r=hzResumen(doc,hz_mes);
+    return {'Operario':o.nombre,'Días trabajados':r.trab,'Horas':Math.round(r.horas*100)/100,'Horas normales':Math.round(r.n*100)/100,'Extras x1,5':Math.round(r.e50*100)/100,'Extras x2':Math.round(r.e100*100)/100,'Horas equivalentes':Math.round(r.eq*100)/100,'Feriados':r.feriados,'Feriados trabajados':r.ferTrab,'Ausencias':r.aus,'Vacaciones':r.vac,'Francos':r.franco,'Mes cerrado':doc&&doc.cerrado?'Sí':'No'}; });
+  const det = [];
+  ops.forEach(o=>{ const doc=hzDoc(o.id,hz_mes,false);
+    hzDiasDelMes(hz_mes).forEach(dia=>{
+      const t = hzTipoEfectivo(doc,dia); if(!t) return;
+      const d = (doc&&doc.dias[dia])||{}; const T = HZ_TIPOS.find(x=>x.k===t);
+      det.push({'Operario':o.nombre,'Fecha':dia.slice(8)+'/'+dia.slice(5,7)+'/'+dia.slice(0,4),'Día':HZ_DOW[hzDow(dia)],'Tipo':T?T.t:t,'Entrada':d.entrada||'','Salida':d.salida||'','Horas':Math.round(hzHoras(doc,dia)*100)/100,'Normales':Math.round(hzDesglose(doc||{dias:{}},dia).n*100)/100,'Extra x1,5':Math.round(hzDesglose(doc||{dias:{}},dia).e50*100)/100,'Extra x2':Math.round(hzDesglose(doc||{dias:{}},dia).e100*100)/100,'Observación':d.obs||''});
+    }); });
+  const wb = XLSX.utils.book_new();
+  XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(resumen), 'Resumen');
+  XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(det), 'Detalle');
+  XLSX.writeFile(wb, `A.A.C. - Carga horaria - ${hz_mes}.xlsx`);
+}
+function hzPdfPersona(op){
+  const { jsPDF } = window.jspdf; const doc = new jsPDF();
+  const hd = hzDoc(op, hz_mes, false), r = hzResumen(hd, hz_mes);
+  let y = pdfEncabezado(doc, 'Carga horaria — '+nombreOperario(op), hz_mes, '');
+  doc.setFontSize(10);
+  doc.text(`Días trabajados: ${r.trab}   Horas: ${hzFmt(r.horas)}   Feriados: ${r.feriados+r.ferTrab}   Ausencias: ${r.aus}   Vacaciones: ${r.vac}`, 14, y); y += 6;
+  doc.text(`Normales: ${hzFmt(r.n)}   Extra x1,5: ${hzFmt(r.e50)}   Extra x2: ${hzFmt(r.e100)}   Equivalentes: ${hzFmt(r.eq)}`, 14, y); y += 8;
+  doc.setFont(undefined,'bold'); doc.text('Fecha',14,y); doc.text('Tipo',40,y); doc.text('Horario',90,y); doc.text('Horas',120,y); doc.text('Observación',140,y); doc.setFont(undefined,'normal'); y += 5;
+  hzDiasDelMes(hz_mes).forEach(dia=>{
+    const t = hzTipoEfectivo(hd, dia); if(!t) return;
+    const d = (hd&&hd.dias[dia])||{}; const T = HZ_TIPOS.find(x=>x.k===t);
+    y = pdfChecarSalto(doc, y, 7);
+    doc.text(dia.slice(8)+'/'+dia.slice(5,7)+' '+HZ_DOW[hzDow(dia)], 14, y);
+    doc.text(T?T.t:t, 40, y);
+    doc.text(d.entrada&&d.salida ? d.entrada+' a '+d.salida : '', 90, y);
+    doc.text(hzHoras(hd,dia)?hzFmt(hzHoras(hd,dia)):'', 120, y);
+    doc.text(doc.splitTextToSize(d.obs||'', 52)[0]||'', 140, y);
+    y += 6;
+  });
+  doc.save(limpiarNombreArchivo(`A.A.C. - Carga horaria - ${nombreOperario(op)} - ${hz_mes}.pdf`));
+}
+
+/* ==================== RESUMEN DE TRABAJO (técnicos) ==================== */
+/* El técnico arma un resumen con el trabajo y los costos para pasarle al cliente en el momento; Administración lo factura después. */
+let RESUMENES = [];
+let rs_filtro = 'pendiente';
+let rs_actual = null;      // resumen abierto (objeto)
+let rs_items = [];
+let rs_hint = '';
+const RS_TIPOS = [
+  {k:'horas',    t:'Horas de trabajo', u:'Hs',    ph:'Ej: Mano de obra técnica', pu:'$ por hora'},
+  {k:'traslado', t:'Traslado',         u:'Km',    ph:'Ej: Traslado a planta',    pu:'$ litro comb.'},
+  {k:'viatico',  t:'Viático',          u:'Cant.', ph:'Ej: Comida, hotel',        pu:'$ unitario'},
+  {k:'material', t:'Materiales',       u:'Cant.', ph:'Ej: Contactor',            pu:'$ unitario'},
+  {k:'otro',     t:'Otros',            u:'Cant.', ph:'Descripción',              pu:'$ unitario'}
+];
+function rsTipo(k){ return RS_TIPOS.find(x=>x.k===k) || RS_TIPOS[4]; }
+function rsEsTecnico(){ return currentUserRol==='usuario'; }
+function rsVeTodos(){ return currentUserRol==='administracion' || currentUserRol==='gerente'; }
+function rsEsc(s){ return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+async function rsRecargar(){
+  try{ if(window.db) RESUMENES = (await window.db.getAll('resumenes')).filter(x=>!x.eliminado); }catch(e){ console.warn('No se pudo leer resúmenes', e); }
+  renderResumenes();
+}
+function rsVisibles(){
+  let l = RESUMENES.slice();
+  if(!rsVeTodos()) l = l.filter(r=>r.usuario===currentUser);
+  if(rs_filtro!=='todos') l = l.filter(r=>(r.estado||'pendiente')===rs_filtro);
+  return l.sort((a,b)=>(b.creadoTs||0)-(a.creadoTs||0));
+}
+function rsFechaLeg(iso){ return iso ? iso.slice(8)+'/'+iso.slice(5,7)+'/'+iso.slice(0,4) : ''; }
+function renderResumenes(){
+  const cont = document.getElementById('rs-content'); if(!cont) return;
+  const sub = document.getElementById('rs-sub');
+  if(sub) sub.textContent = rsVeTodos() ? 'Pendientes de facturar y facturados' : 'Para pasarle al cliente en el momento';
+  const cuenta = f => RESUMENES.filter(r=>(rsVeTodos()||r.usuario===currentUser) && (f==='todos' || (r.estado||'pendiente')===f)).length;
+  let h = '';
+  if(rsEsTecnico()) h += `<button class="btn" style="margin-bottom:12px" onclick="rsNuevo()">＋ Nuevo resumen de trabajo</button>`;
+  h += `<div class="chip-row">` + [['pendiente','Pendientes'],['facturado','Facturados'],['todos','Todos']].map(([k,t])=>`<button class="btn-tool ${rs_filtro===k?'rs-chip-on':''}" onclick="rs_filtro='${k}';renderResumenes()">${t} · ${cuenta(k)}</button>`).join('') + `</div>`;
+  const lista = rsVisibles();
+  h += lista.length ? lista.map(r=>`
+    <div class="rs-card" onclick="rsAbrir('${r.id}')">
+      <div class="rs-card-head"><b>${rsEsc(r.nro)}</b><span>${rsFechaLeg(r.fecha)}</span><span class="rs-pill ${(r.estado||'pendiente')==='facturado'?'ok':''}">${(r.estado||'pendiente')==='facturado'?'FACTURADO':'PENDIENTE'}</span><span class="rs-total">${formatDineroCorto(r.total)}</span></div>
+      <div class="rs-card-body"><b>${rsEsc(r.cliente||'Sin cliente')}</b> · ${rsEsc(r.proyectoNro||'')} ${rsEsc(r.proyectoNombre||'')}${rsVeTodos()?`<div class="rs-tec">Técnico: ${rsEsc(r.tecnicoNombre||r.usuario)}</div>`:''}</div>
+    </div>`).join('') : `<div class="empty-mini">${rsEsTecnico()?'Todavía no armaste ningún resumen.':'No hay resúmenes en esta lista.'}</div>`;
+  cont.innerHTML = h;
+}
+function rsProyectosOpts(sel){
+  return STATE.proyectos.filter(p=>!p.eliminado).slice().sort((a,b)=>String(b.nro||'').localeCompare(String(a.nro||''),undefined,{numeric:true}))
+    .map(p=>`<option value="${p.id}" ${p.id===sel?'selected':''}>${rsEsc(p.nro||'')} · ${rsEsc(p.cliente||'Sin cliente')} · ${rsEsc(p.nombre||'')}</option>`).join('');
+}
+function rsNuevo(){
+  rs_actual = { id: uid('rt'), nro:'', fecha: ymd(new Date()), usuario: currentUser, proyectoId:'', trabajo:'', items:[], total:0, estado:'pendiente', nuevo:true };
+  rs_items = [{ tipo:'horas', desc:'', cant:1, precio:0 }];
+  rs_hint = '';
+  rsAbrirModal();
+}
+function rsAbrir(id){
+  const r = RESUMENES.find(x=>x.id===id); if(!r) return;
+  rs_actual = JSON.parse(JSON.stringify(r));
+  rs_items = (r.items||[]).map(i=>({tipo:'otro',...i}));
+  rs_hint = '';
+  rsAbrirModal();
+}
+function rsEditable(){ return rsEsTecnico() && rs_actual && rs_actual.usuario===currentUser && (rs_actual.estado||'pendiente')==='pendiente'; }
+function rsAbrirModal(){ rsRenderModal(); document.getElementById('rs-modal').classList.add('open'); setTimeout(()=>rsAutosize(document.getElementById('rs-trabajo')),30); }
+function rsCerrar(){ document.getElementById('rs-modal').classList.remove('open'); rs_actual = null; }
+/* Traslado: el monto que se escribe es el combustible por litro; el costo es ese monto x km / 4 (4 km por litro). Resto: cantidad x precio */
+function rsSub(it){
+  const c = Number(it.cant)||0, p = Number(it.precio)||0;
+  return (it.tipo==='traslado') ? c*p/4 : c*p;
+}
+function rsPrecioUnit(it){ return (it.tipo==='traslado') ? (Number(it.precio)||0)/4 : (Number(it.precio)||0); }
+function rsTotal(){ return rs_items.reduce((t,i)=>t+rsSub(i),0); }
+function rsInfoProyecto(){
+  const p = STATE.proyectos.find(x=>x.id===(rs_actual && rs_actual.proyectoId));
+  if(!p) return 'Elegí el proyecto: el cliente y el contacto se completan solos.';
+  return `Cliente: <b>${rsEsc(p.cliente||'—')}</b>${p.contacto?` · Contacto: <b>${rsEsc(p.contacto)}</b>`:''}`;
+}
+function rsRenderModal(){
+  const box = document.getElementById('rs-modal'); const r = rs_actual; if(!r) return;
+  const ed = rsEditable(), dis = ed?'':'disabled';
+  const fact = (r.estado||'pendiente')==='facturado';
+  box.innerHTML = `<div class="hz-sheet rs-sheet">
+    <div class="hz-sheet-tit"><div><b>${r.nuevo?'Nuevo resumen de trabajo':'Resumen '+rsEsc(r.nro)}</b>${fact?`<div class="hz-sheet-fer" style="color:var(--green)">Facturado${r.nroFactura?' · Factura '+rsEsc(r.nroFactura):''}</div>`:''}</div><button class="icon-x" onclick="rsCerrar()">✕</button></div>
+    <div class="rs-top"><label class="hz-nota-lbl">Proyecto<select class="hz-sel" ${dis} onchange="rs_actual.proyectoId=this.value;document.getElementById('rs-info').innerHTML=rsInfoProyecto();rsAutoSiCorresponde()"><option value="">Elegir proyecto...</option>${rsProyectosOpts(r.proyectoId)}</select></label><label class="hz-nota-lbl">Fecha<input type="date" ${dis} value="${r.fecha||''}" onchange="rs_actual.fecha=this.value;rsAutoSiCorresponde()"></label></div>
+    <div id="rs-info" class="rs-info">${rsInfoProyecto()}</div>
+    <label class="hz-nota-lbl" style="margin-top:10px">Trabajo realizado<textarea id="rs-trabajo" ${dis} rows="3" placeholder="Detalle de lo que se hizo..." oninput="rs_actual.trabajo=this.value;rsAutosize(this)" class="rs-textarea">${rsEsc(r.trabajo||'')}</textarea></label>
+    <div class="section-head" style="margin:14px 0 6px">Detalle y costos</div>
+    ${ed?`<button class="btn-tool" onclick="rsAutocompletar(true)">↻ Traer datos del proyecto</button>`:''}
+    <div id="rs-auto-hint" class="rs-info" style="margin-top:6px">${rsEsc(rs_hint||'')}</div>
+    <div class="rs-head"><span>Tipo</span><span>Descripción</span><span>Cantidad</span><span>Precio</span><span>Subtotal</span><span></span></div>
+    <div id="rs-items"></div>
+    ${ed?`<div class="rs-add">${RS_TIPOS.map(t=>`<button class="btn-tool" onclick="rsAgregarItem('${t.k}')">+ ${t.t}</button>`).join('')}</div>`:''}
+    <div id="rs-subtotales"></div>
+    <div class="rs-totalbox">Total <b id="rs-total">${formatDinero(rsTotal())}</b></div>
+    ${rsVeTodos() && !fact && currentUserRol==='administracion' ? `<label class="hz-nota-lbl">N° de factura (opcional)<input type="text" id="rs-nrofact" placeholder="Ej: 0001-00001234"></label>` : ''}
+    <div class="rs-botones">
+      ${ed?`<button class="btn" onclick="rsGuardar()">Guardar</button>`:''}
+      ${!r.nuevo?`<button class="btn secondary" onclick="rsPdf('descargar')">📄 PDF</button><button class="btn secondary" onclick="rsPdf('compartir')">Enviar</button>`:''}
+      ${currentUserRol==='administracion' && !fact && !r.nuevo?`<button class="btn" style="background:var(--green)" onclick="rsMarcarFacturado()">✔ Marcar como facturado</button>`:''}
+      ${ed && !r.nuevo?`<button class="btn secondary" style="color:var(--red)" onclick="rsEliminar()">Eliminar</button>`:''}
+    </div>
+  </div>`;
+  rsRenderItems();
+}
+function rsAutosize(el){ if(!el) return; el.style.height='auto'; el.style.height=Math.min(el.scrollHeight+4, Math.round(window.innerHeight*0.6))+'px'; }
+function rsRenderItems(){
+  const ed = rsEditable(), dis = ed?'':'disabled';
+  document.getElementById('rs-items').innerHTML = rs_items.map((it,i)=>{ const T = rsTipo(it.tipo); return `
+    <div class="rs-item">
+      <select class="rs-tipo" ${dis} onchange="rs_items[${i}].tipo=this.value;rsRenderItems();rsActualizarTotales()">${RS_TIPOS.map(x=>`<option value="${x.k}" ${x.k===T.k?'selected':''}>${x.t}</option>`).join('')}</select>
+      ${ed&&rs_items.length>1?`<button class="mini-del rs-del" onclick="rsQuitarItem(${i})">✕</button>`:'<span class="rs-del"></span>'}
+      <input type="text" class="rs-desc" ${dis} placeholder="${T.ph}" value="${rsEsc(it.desc||'')}" oninput="rs_items[${i}].desc=this.value">
+      <div class="rs-cant-wrap"><input type="number" class="rs-cant" ${dis} min="0" step="any" placeholder="${T.u}" title="${T.u}" value="${it.cant}" oninput="rs_items[${i}].cant=parseFloat(this.value)||0;rsActualizarTotales()">${T.k==='horas'?'<span class="rs-un">hs</span>':(T.k==='traslado'?'<span class="rs-un">km</span>':'')}</div>
+      <input type="text" class="rs-precio" ${dis} inputmode="decimal" placeholder="${T.pu}" value="${it.precio?formatDinero(it.precio):''}" onblur="rs_items[${i}].precio=parseDineroInput(this);this.value=rs_items[${i}].precio?formatDinero(rs_items[${i}].precio):'';rsActualizarTotales()" oninput="rs_items[${i}].precio=parseDineroInput(this);rsActualizarTotales()">
+      <div class="rs-sub" id="rs-sub-${i}">${formatDineroCorto(rsSub(it))}</div>
+      ${T.k==='traslado'?`<div class="rs-kmhint" id="rs-km-${i}">Costo por km: ${formatDineroCorto(rsPrecioUnit(it))} (combustible ÷ 4)</div>`:''}
+    </div>`; }).join('');
+  rsActualizarTotales();
+}
+function rsSubtotalesPorTipo(items){
+  return RS_TIPOS.map(t=>({ t, items: items.filter(i=>(i.tipo||'otro')===t.k) })).filter(g=>g.items.length)
+    .map(g=>({ t:g.t, items:g.items, total:g.items.reduce((s,i)=>s+rsSub(i),0) }));
+}
+function rsActualizarTotales(){
+  rs_items.forEach((it,i)=>{ const e=document.getElementById('rs-sub-'+i); if(e) e.textContent = formatDineroCorto(rsSub(it)); const k=document.getElementById('rs-km-'+i); if(k) k.textContent = 'Costo por km: '+formatDineroCorto(rsPrecioUnit(it))+' (combustible ÷ 4)'; });
+  const t = document.getElementById('rs-total'); if(t) t.textContent = formatDinero(rsTotal());
+  const st = document.getElementById('rs-subtotales');
+  if(st) st.innerHTML = rsSubtotalesPorTipo(rs_items).map(g=>`<div class="rs-subtot"><span>${g.t.t}</span><b>${formatDineroCorto(g.total)}</b></div>`).join('');
+}
+/* Autocompleta el resumen con lo que ya está cargado en el proyecto (OT e Informes): el técnico solo completa los precios */
+function rsAutoSiCorresponde(){
+  if(!rs_actual || !rs_actual.nuevo || !rs_actual.proyectoId) return;
+  if(rs_items.some(i=>Number(i.precio)>0)) return;     // ya empezó a poner precios: no se pisa
+  rsAutocompletar(false);
+}
+function rsAutocompletar(forzar){
+  const r = rs_actual; if(!r || !rsEditable()) return;
+  const p = STATE.proyectos.find(x=>x.id===r.proyectoId);
+  if(!p){ toast('Elegí el proyecto primero'); return; }
+  if(forzar && rs_items.some(i=>Number(i.precio)>0) && !confirm('Esto reemplaza lo que cargaste. ¿Seguir?')) return;
+  const todos = [...(p.ots||[]), ...(p.informes||[])];
+  const tDia = parseFechaDMY(rsFechaLeg(r.fecha));
+  let usados = todos.filter(it=>parseFechaDMY(it.fecha)===tDia);
+  let alcance = 'del '+rsFechaLeg(r.fecha);
+  if(!usados.length){ usados = todos; alcance = 'de todo el proyecto'; }
+  const nuevos = [];
+  // Horas por operario
+  const hs = {};
+  usados.forEach(it=>(it.operarios||[]).forEach(o=>{ const n=(o.nombre||'').trim(); const h=Number(o.horas)||0; if(n && h){ hs[n]=(hs[n]||0)+h; } }));
+  Object.keys(hs).forEach(n=>nuevos.push({tipo:'horas', desc:n, cant:Math.round(hs[n]*100)/100, precio:0}));
+  // Traslado
+  const km = usados.reduce((t,it)=>t+(Number(it.traslado&&it.traslado.kmCliente)||0),0);
+  if(km) nuevos.push({tipo:'traslado', desc:'Traslado al cliente', cant:km, precio:0});
+  // Materiales (con su precio si ya está cargado)
+  const mats = {};
+  usados.forEach(it=>(it.materiales||[]).forEach(m=>{ const n=(m.nombre||'Material').trim(); const q=Number(m.cantidad)||0; if(!q) return; if(!mats[n]) mats[n]={cant:0,precio:Number(m.precio)||0}; mats[n].cant+=q; }));
+  Object.keys(mats).forEach(n=>nuevos.push({tipo:'material', desc:n, cant:mats[n].cant, precio:mats[n].precio}));
+  // Viáticos / otros gastos (con su costo si ya está cargado)
+  const gas = {};
+  usados.forEach(it=>(it.gastos||[]).forEach(g=>{ const n=(g.tipo||'Gasto').trim(); gas[n]=(gas[n]||0)+(Number(g.costo)||0); }));
+  Object.keys(gas).forEach(n=>nuevos.push({tipo:'viatico', desc:n, cant:1, precio:gas[n]}));
+  rs_items = nuevos.length ? nuevos : [{tipo:'horas', desc:'', cant:1, precio:0}];
+  // Trabajo realizado
+  const trab = [...new Set(usados.map(it=>String(it.trabajo||'').replace(/<[^>]*>/g,' ').replace(/\s+/g,' ').trim()).filter(Boolean))].join('\n');
+  const ta = document.getElementById('rs-trabajo');
+  if(trab && (!(r.trabajo||'').trim() || forzar)){ r.trabajo = trab; if(ta){ ta.value = trab; rsAutosize(ta); } }
+  rs_hint = nuevos.length ? `Se trajeron los datos ${alcance} (${usados.length} OT/Informe${usados.length===1?'':'s'}). Completá los precios.` : 'El proyecto no tiene horas, km ni gastos cargados: agregá los ítems a mano.';
+  const hint = document.getElementById('rs-auto-hint'); if(hint) hint.textContent = rs_hint;
+  rsRenderItems();
+}
+function rsAgregarItem(tipo){ rs_items.push({tipo:tipo||'otro',desc:'',cant:1,precio:0}); rsRenderItems(); }
+function rsQuitarItem(i){ rs_items.splice(i,1); rsRenderItems(); }
+async function rsGuardar(){
+  const r = rs_actual; if(!r || !rsEditable()) return;
+  const p = STATE.proyectos.find(x=>x.id===r.proyectoId);
+  if(!p){ toast('Elegí el proyecto'); return; }
+  const items = rs_items.filter(i=>(i.desc||'').trim() || i.precio);
+  if(!(r.trabajo||'').trim() && !items.length){ toast('Cargá el trabajo realizado o al menos un ítem'); return; }
+  if(!r.fecha){ toast('Poné la fecha'); return; }
+  if(r.nuevo){
+    await rsRecargarSilencioso();
+    const max = RESUMENES.reduce((m,x)=>{ const k=/^RT-(\d+)$/.exec(x.nro||''); return k?Math.max(m,+k[1]):m; },0);
+    r.nro = 'RT-'+String(max+1).padStart(4,'0');
+    r.creadoTs = Date.now();
+  }
+  r.items = items.map(i=>({tipo:i.tipo||'otro', desc:(i.desc||'').trim(), cant:Number(i.cant)||0, precio:Number(i.precio)||0}));
+  r.total = r.items.reduce((t,i)=>t+rsSub(i),0);
+  r.proyectoNro = p.nro||''; r.proyectoNombre = p.nombre||''; r.cliente = p.cliente||''; r.contacto = p.contacto||'';
+  r.tecnicoNombre = nombreUsuario(currentUser);
+  delete r.nuevo;
+  const i = RESUMENES.findIndex(x=>x.id===r.id);
+  if(i>=0) RESUMENES[i] = JSON.parse(JSON.stringify(r)); else RESUMENES.push(JSON.parse(JSON.stringify(r)));
+  await guardarEnDB('resumenes', r);
+  toast('Resumen '+r.nro+' guardado');
+  rs_actual = r; rs_items = r.items.map(x=>({...x}));
+  rsRenderModal(); renderResumenes();
+}
+async function rsRecargarSilencioso(){ try{ if(window.db) RESUMENES = (await window.db.getAll('resumenes')).filter(x=>!x.eliminado); }catch(_){} }
+async function rsEliminar(){
+  if(!rsEditable() || !confirm('¿Eliminar este resumen?')) return;
+  const r = rs_actual; r.eliminado = true; r.eliminadoPor = currentUser;
+  await guardarEnDB('resumenes', r);
+  RESUMENES = RESUMENES.filter(x=>x.id!==r.id);
+  rsCerrar(); renderResumenes(); toast('Resumen eliminado');
+}
+async function rsMarcarFacturado(){
+  if(currentUserRol!=='administracion' || !rs_actual) return;
+  const r = rs_actual;
+  r.estado = 'facturado'; r.facturadoPor = currentUser; r.facturadoTs = Date.now();
+  r.nroFactura = (document.getElementById('rs-nrofact')?.value||'').trim();
+  const i = RESUMENES.findIndex(x=>x.id===r.id); if(i>=0) RESUMENES[i] = JSON.parse(JSON.stringify(r));
+  await guardarEnDB('resumenes', r);
+  toast('Marcado como facturado'); rsRenderModal(); renderResumenes();
+}
+function rsPdf(accion){
+  const r = rs_actual; if(!r || r.nuevo) return;
+  const { jsPDF } = window.jspdf; const doc = new jsPDF();
+  let y = pdfEncabezado(doc, 'Resumen de trabajo', r.nro, rsFechaLeg(r.fecha));
+  y = pdfSeccion(doc, y, 1, 'Datos');
+  y = pdfFila(doc, y, 'Cliente', r.cliente);
+  y = pdfFila(doc, y, 'Contacto', r.contacto);
+  y = pdfFila(doc, y, 'Nº de Proyecto', r.proyectoNro);
+  y = pdfFila(doc, y, 'Proyecto', r.proyectoNombre);
+  y = pdfFila(doc, y, 'Fecha', rsFechaLeg(r.fecha));
+  y = pdfFila(doc, y, 'Técnico', r.tecnicoNombre);
+  y += 4;
+  y = pdfSeccion(doc, y, 2, 'Trabajo realizado');
+  doc.setFontSize(10);
+  const lin = doc.splitTextToSize(r.trabajo && r.trabajo.trim() ? r.trabajo : '—', 178);
+  lin.forEach(l=>{ y = pdfChecarSalto(doc, y, 6); doc.text(l, 18, y); y += 5; });
+  y += 4;
+  y = pdfSeccion(doc, y, 3, 'Detalle y costos');
+  rsSubtotalesPorTipo(r.items||[]).forEach(g=>{
+    y = pdfChecarSalto(doc, y, 16);
+    doc.setFont(undefined,'bold'); doc.setFontSize(10); doc.setTextColor(26,86,219);
+    doc.text(g.t.t, 18, y);
+    doc.setFont(undefined,'normal'); doc.setFontSize(8.5); doc.setTextColor(92,103,121);
+    doc.text(g.t.u, 120, y, {align:'right'}); doc.text('Unitario', 156, y, {align:'right'}); doc.text('Subtotal', 194, y, {align:'right'});
+    doc.setTextColor(20,26,43); y += 5.5; doc.setFontSize(10);
+    g.items.forEach(it=>{
+      const d = doc.splitTextToSize(it.desc||'—', 95);
+      y = pdfChecarSalto(doc, y, 6 + (d.length-1)*4.6);
+      doc.text(d, 18, y);
+      doc.text(String(it.cant).replace('.',','), 120, y, {align:'right'});
+      doc.text(formatDinero(rsPrecioUnit(it)), 156, y, {align:'right'});
+      doc.text(formatDinero(rsSub(it)), 194, y, {align:'right'});
+      y += (d.length-1)*4.6;
+      doc.setDrawColor(221,227,236); doc.line(14, y+2.8, 196, y+2.8); y += 6.5;
+    });
+    doc.setFont(undefined,'bold'); doc.setFontSize(9.5);
+    doc.text('Subtotal '+g.t.t.toLowerCase(), 156, y, {align:'right'}); doc.text(formatDinero(g.total), 194, y, {align:'right'});
+    doc.setFont(undefined,'normal'); y += 8;
+  });
+  y = pdfChecarSalto(doc, y+4, 14);
+  doc.setFillColor(26,86,219); doc.roundedRect(120, y-6, 76, 11, 2, 2, 'F');
+  doc.setTextColor(255,255,255); doc.setFont(undefined,'bold'); doc.setFontSize(11);
+  doc.text('TOTAL', 124, y+1); doc.text(formatDinero(r.total), 192, y+1, {align:'right'});
+  doc.setTextColor(120,130,145); doc.setFont(undefined,'normal'); doc.setFontSize(8);
+  y += 14; y = pdfChecarSalto(doc, y, 8);
+  doc.text('Resumen del trabajo realizado y su costo. No es una factura: la factura se emite por separado.', 14, y);
+  const nombre = limpiarNombreArchivo(`A.A.C. - Resumen de trabajo - ${r.cliente||''} - ${r.nro}.pdf`);
+  if(accion==='compartir') compartirPDF(doc, nombre); else doc.save(nombre);
+}
 </script>
 </body>
 </html>
