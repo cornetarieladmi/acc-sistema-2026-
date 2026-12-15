@@ -987,6 +987,7 @@ input[readonly],input:disabled,textarea[readonly],textarea:disabled,select:disab
       <option value="rechazado">Rechazado</option>
       <option value="vencido">Presupuesto vencido</option>
       <option value="facturado">Facturado</option>
+      <option value="nofacturado">No facturados</option>
     </select>
     <div class="ad-toolbar">
       <div class="ad-toolbar-left">
@@ -1065,7 +1066,7 @@ input[readonly],input:disabled,textarea[readonly],textarea:disabled,select:disab
           </select>
         </div>
         <div class="field c2 pf-solo-resp"><label>F. presupuesto</label><input type="text" id="pf-fecha-presupuesto" inputmode="numeric" maxlength="10" placeholder="" oninput="this.value=soloFecha(this.value)" onblur="completarFechaTexto(this)"></div>
-        <div class="field c2 pf-solo-resp"><label>F. aprobación</label><input type="text" id="pf-fecha-aprobacion" inputmode="numeric" maxlength="10" placeholder="" oninput="this.value=soloFecha(this.value)" onblur="completarFechaTexto(this)"></div>
+        <div class="field c2 pf-solo-resp" id="pf-faprob-field" style="display:none"><label>F. aprobación</label><input type="text" id="pf-fecha-aprobacion" inputmode="numeric" maxlength="10" placeholder="" oninput="this.value=soloFecha(this.value)" onblur="completarFechaTexto(this)"></div>
 
         <div class="field c12"><label>Nombre del proyecto *</label><input type="text" id="pf-nombre" placeholder="Ej: Mantenimiento correctivo — Compresor Norte"></div>
 
@@ -3043,6 +3044,7 @@ function renderProyectos(filtroTexto){
 
   if(py_scope!=='solicitados'){
     if(py_filtroEstado==='facturado') lista = lista.filter(p=>tieneAdmin(p.id));
+    else if(py_filtroEstado==='nofacturado') lista = lista.filter(p=>!tieneAdmin(p.id) && (p.estado==='abierto' || p.estado==='cerrado') && !p.interno);   // con cobranza y todavía sin facturar
     else if(py_filtroEstado!=='todos') lista = lista.filter(p=>p.estado===py_filtroEstado && !tieneAdmin(p.id));
   }
 
@@ -3277,11 +3279,17 @@ let pf_archivos = [];
 function numerosEnUso(extra){
   const set = new Set(); let max = 999;
   [...STATE.proyectos, ...(extra||[])].forEach(p=>{
+    if(p.eliminado) return;   // los eliminados liberan su número
     const m = /AC1-(\d+)/.exec(p.nro||''); if(m){ set.add(parseInt(m[1],10)); max = Math.max(max, parseInt(m[1],10)); }
   });
   return {set, max};
 }
-function siguienteNroLibre(extra){ return 'AC1-' + (numerosEnUso(extra).max + 1); }
+/* Toma el primer número libre (desde AC1-1000), rellenando los huecos de proyectos eliminados */
+function siguienteNroLibre(extra){
+  const {set} = numerosEnUso(extra);
+  let n = 1000; while(set.has(n)) n++;
+  return 'AC1-' + n;
+}
 function nroRepetido(p){
   return !!(p && p.nro && STATE.proyectos.some(x=>x.id!==p.id && !x.eliminado && !p.eliminado && x.nro===p.nro));
 }
@@ -3320,7 +3328,7 @@ function abrirNuevoProyecto(){
   document.getElementById('pf-requerimiento').value = '';
   document.getElementById('pf-es-presupuestado').value = 'no';
   document.getElementById('pf-fecha-presupuesto').value = '';
-  document.getElementById('pf-fecha-aprobacion').value = hoyDMY();
+  document.getElementById('pf-fecha-aprobacion').value = '';
   document.getElementById('pf-presupuesto-monto').value = '';
   document.getElementById('pf-nombre').value = '';
   document.getElementById('pf-obs').value = '';
@@ -3509,6 +3517,9 @@ function onCambiaEstadoProyecto(){
   const monto = parseDineroInput(document.getElementById('pf-presupuesto-monto'));
   const interno = document.getElementById('pf-interno').value === 'si';
   document.getElementById('pf-presupuesto-box').style.display = (!interno && (esPresupuesto || monto>0)) ? 'block' : 'none';
+  // F. aprobación: solo figura si el proyecto es un presupuesto
+  const campoAprob = document.getElementById('pf-faprob-field');
+  if(campoAprob) campoAprob.style.display = (document.getElementById('pf-es-presupuestado').value==='si' || esPresupuesto) ? '' : 'none';
 }
 async function tomarProyecto(){
   if(bloqueadoPorSoloLectura()) return;
@@ -4485,7 +4496,20 @@ async function finalizarProyecto(){
   await guardarProyecto();
 }
 
+/* Evita que un doble clic en Guardar (mientras demora) cree el proyecto dos veces */
+let _guardandoProyecto = false;
 async function guardarProyecto(){
+  if(_guardandoProyecto) return;
+  _guardandoProyecto = true;
+  const btns = ['pf-save-btn-top','pf-save-btn-bottom'].map(i=>document.getElementById(i)).filter(Boolean);
+  btns.forEach(b=>{ b.disabled = true; b.style.opacity = '.6'; });
+  try{ await _guardarProyectoReal(); }
+  finally{
+    _guardandoProyecto = false;
+    btns.forEach(b=>{ b.disabled = false; b.style.opacity = ''; });
+  }
+}
+async function _guardarProyectoReal(){
   if(bloqueadoPorSoloLectura()) return;
   if(editProyectoId && proyectoFacturado(editProyectoId) && currentUserRol!=='administracion'){
     toast('Este proyecto ya fue facturado, no se puede modificar');
@@ -4521,7 +4545,7 @@ async function guardarProyecto(){
   obj.requerimiento = document.getElementById('pf-requerimiento').value;
   obj.requerimientoHtml = rtHtml('pf-requerimiento');
   obj.esPresupuestado = document.getElementById('pf-es-presupuestado').value;
-  obj.fechaAprobacion = document.getElementById('pf-fecha-aprobacion').value;
+  obj.fechaAprobacion = (obj.esPresupuestado==='si' || nuevoEstado==='presupuesto') ? document.getElementById('pf-fecha-aprobacion').value : '';
   obj.fechaPresupuesto = document.getElementById('pf-fecha-presupuesto').value;
   obj.presupuestoMonto = parseDineroInput(document.getElementById('pf-presupuesto-monto'));
   obj.presupuestoMoneda = document.getElementById('pf-presupuesto-moneda').value;
@@ -4545,7 +4569,7 @@ async function guardarProyecto(){
     // Si otra persona creó un proyecto mientras tanto, evitar repetir el N°: se revisa contra lo último guardado en la nube
     try{
       const remotos = window.db ? await window.db.getAll('proyectos') : [];
-      const usados = new Set([...STATE.proyectos, ...remotos].filter(x=>x.id!==obj.id).map(x=>x.nro));
+      const usados = new Set([...STATE.proyectos, ...remotos].filter(x=>x.id!==obj.id && !x.eliminado).map(x=>x.nro));
       if(usados.has(obj.nro)){
         const nuevo = siguienteNroLibre(remotos);
         toast(`El N° ${obj.nro} ya lo había tomado otro proyecto. Se asignó ${nuevo}`);
@@ -6951,10 +6975,13 @@ async function restaurarProyecto(i){
   const p = (window._trashPr||[])[i];
   if(!p) return;
   p.eliminado = false;
+  // Si su número lo tomó otro proyecto mientras estaba en la papelera, se le asigna uno libre
+  const cambioNro = STATE.proyectos.some(x=>x.id!==p.id && !x.eliminado && x.nro===p.nro);
+  if(cambioNro) p.nro = siguienteNroLibre();
   await guardarEnDB('proyectos', p);
   STATE.proyectos.push(p);
   window._trashPr.splice(i,1);
-  toast('Proyecto restaurado');
+  toast(cambioNro ? 'Proyecto restaurado con el nuevo N° ' + p.nro : 'Proyecto restaurado');
   cerrarPapelera();
   renderProyectos();
 }
