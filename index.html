@@ -340,6 +340,15 @@ input[readonly],input:disabled,textarea[readonly],textarea:disabled,select:disab
 .ad-table th:hover{color:var(--accent)}
 .ad-table td{padding:11px 14px;border-bottom:1px solid var(--border);color:var(--text);white-space:nowrap}
 .ad-table tbody tr{cursor:pointer}
+.ad-table td.ad-c-cliente,.ad-table td.ad-c-proyecto{white-space:normal;word-break:break-word;line-height:1.3}
+.ad-table td.ad-c-cliente{min-width:120px;max-width:230px}
+.ad-table td.ad-c-proyecto{min-width:130px;max-width:300px}
+.ad-table td.ad-c-monto,.ad-table td.ad-c-estado,.ad-table td.ad-c-ffact,.ad-table td.ad-c-nro{width:1%}
+.ad-table.ad-compacta{min-width:0}
+.ad-table.ad-compacta th{padding:10px 10px}
+.ad-table.ad-compacta td{padding:9px 10px}
+.ad-obs-flag{display:inline-block;font-size:10px;font-weight:800;color:#8a5a0a;background:#fde6c4;border-radius:999px;padding:1px 7px;margin-left:4px;white-space:nowrap;vertical-align:1px}
+.af-obs-proy{font-size:14px;line-height:1.55;color:var(--text);white-space:normal;padding:2px 0}
 .ad-table tbody tr:hover{background:var(--accentlt)}
 .ad-table tbody tr:last-child td{border-bottom:none}
 .ad-row-parcial td:first-child{box-shadow:inset 3px 0 0 var(--amber)}
@@ -1225,7 +1234,7 @@ input[readonly],input:disabled,textarea[readonly],textarea:disabled,select:disab
     </div>
 
     <div class="ad-table-wrap">
-      <table class="ad-table">
+      <table class="ad-table ad-compacta">
         <thead><tr id="ad-table-head"></tr></thead>
         <tbody id="ad-table-body"></tbody>
       </table>
@@ -1309,6 +1318,10 @@ input[readonly],input:disabled,textarea[readonly],textarea:disabled,select:disab
           <select id="af-proyecto" onchange="onCambiaProyectoAdmin()"></select>
         </div>
       </div>
+    </div>
+
+    <div class="box pf-ident" id="af-obs-proy-box" style="display:none;border-color:#e0a935;background:#fffaf0">
+      <div class="pf-grid"><div class="field c12" style="margin-bottom:0"><label>📝 Observaciones del proyecto <span style="font-weight:500;text-transform:none;letter-spacing:0">(cargadas por quien hizo el trabajo; no salen en el PDF)</span></label><div id="af-obs-proy" class="af-obs-proy"></div></div></div>
     </div>
 
     <div class="box pf-ident">
@@ -5644,7 +5657,7 @@ function renderAdmin(filtroTexto){
     body.innerHTML = listaPagina.map(a=>{
       const estCobro = estadoCobroDe(a);
       return `<tr class="ad-row-${estCobro}" onclick="abrirAdmin('${a.id}')">` +
-        cols.map(key=>`<td${['nro','ffact','responsable','horas','operarios','costohora','saldo'].includes(key)?' class="hide-m"':''}>${adCeldaHTML(a, key)}</td>`).join('') +
+        cols.map(key=>`<td class="ad-c-${key}${['nro','ffact','responsable','horas','operarios','costohora','saldo'].includes(key)?' hide-m':''}">${adCeldaHTML(a, key)}</td>`).join('') +
         `</tr>`;
     }).join('');
   }
@@ -5732,7 +5745,7 @@ function adValorColumna(a, key){
 function adCeldaHTML(a, key){
   const p = STATE.proyectos.find(x=>x.id===a.proyectoId);
   if(key==='cliente') return `<b>${p ? p.cliente : '(proyecto no encontrado)'}</b>`;
-  if(key==='proyecto') return p ? (p.nombre||'—') : '—';
+  if(key==='proyecto') return p ? ((p.nombre||'—') + (String(p.obs||'').trim() ? ` <span class="ad-obs-flag" title="${String(p.obs).replace(/"/g,'&quot;').replace(/</g,'&lt;').slice(0,300)}">📝 Obs.</span>` : '')) : '—';
   if(key==='nro') return p ? (p.nro||'—') : '—';
   if(key==='ffact') return a.ffact || '—';
   if(key==='monto'){
@@ -6142,6 +6155,16 @@ function renderDetalleAdmin(){
   const id = document.getElementById('af-proyecto').value;
   const p = STATE.proyectos.find(x=>x.id===id);
   const box = document.getElementById('af-detalle-box');
+  // Observaciones cargadas en el proyecto: le llegan al administrador al facturar
+  const obsBox = document.getElementById('af-obs-proy-box');
+  if(obsBox){
+    const txt = p ? String(p.obs||'').trim() : '';
+    obsBox.style.display = txt ? 'block' : 'none';
+    if(txt){
+      const esc = t=>String(t).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+      document.getElementById('af-obs-proy').innerHTML = p.obsHtml ? p.obsHtml : esc(txt).replace(/\n/g,'<br>');
+    }
+  }
   if(!p){ box.style.display = 'none'; return; }
   box.style.display = 'block';
   const items = [...(p.ots||[]), ...(p.informes||[])];
