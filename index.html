@@ -299,6 +299,23 @@ input[readonly],input:disabled,textarea[readonly],textarea:disabled,select:disab
 .pu-select{appearance:none;-webkit-appearance:none;border:none;background:transparent;color:var(--text);font-size:13.5px;font-weight:700;padding:9px 30px 9px 0;min-width:170px;outline:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%2364708a' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 8px center}
 .pu-box:focus-within{border-color:var(--accent);box-shadow:0 0 0 3px rgba(47,109,246,.2)}
 #py-scope .chip-select{padding:6px 28px 6px 13px}
+.sec-switch{display:none;gap:8px;padding:10px 16px 0;flex-wrap:wrap}
+.py-ebox{position:relative;display:inline-block;margin:0 0 12px;vertical-align:top}
+.py-ebtn{display:inline-flex;align-items:center;gap:8px;max-width:100%;padding:8px 12px 8px 14px;border-radius:20px;font-size:12.5px;font-weight:600;border:1.5px solid var(--border2);background:var(--surface);color:var(--text2);cursor:pointer;font-family:inherit}
+.py-ebtn.activo{border-color:var(--accent);color:var(--accent2);font-weight:800}
+.py-ebtn span:first-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:260px}
+.py-earrow{font-size:11px;opacity:.7}
+.py-epanel{position:absolute;left:0;top:100%;margin-top:6px;z-index:60;width:270px;max-width:88vw;background:var(--surface);border:1.5px solid var(--border2);border-radius:14px;box-shadow:0 10px 28px rgba(0,0,0,.22);padding:8px}
+.py-epanel input{width:100%;box-sizing:border-box;border:1.5px solid var(--border2);border-radius:10px;padding:8px 10px;font-size:13px;margin:0 0 6px;background:var(--bg,transparent);color:var(--text);outline:none}
+.py-epanel input:focus{border-color:var(--accent)}
+.py-eok{width:100%;margin-top:8px;padding:9px;border:none;border-radius:10px;background:var(--accent);color:#fff;font-weight:800;font-size:13px;cursor:pointer;font-family:inherit}
+#py-edrop{max-height:280px;overflow:auto}
+.py-eop{padding:8px 8px;border-radius:8px;font-size:13px;font-weight:600;cursor:pointer;display:flex;align-items:center;gap:10px}
+.py-eop:hover,.py-eop.sel{background:rgba(127,127,127,.15)}
+.py-eop .ck{width:17px;height:17px;border:2px solid var(--border2);border-radius:5px;display:inline-flex;align-items:center;justify-content:center;font-size:12px;color:#fff;flex:none}
+.py-eop.on .ck{background:var(--accent);border-color:var(--accent)}
+.py-eop .tx{flex:1}
+.py-eclear{border-top:1px solid var(--border2);border-radius:0 0 8px 8px;margin-top:4px;color:var(--text2);font-size:12px;padding-top:9px}
 #py-scope .chip-select.activo{border-color:var(--accent);color:var(--accent2);font-weight:800}
 .chip-select{width:auto;padding:8px 30px 8px 13px;border-radius:20px;font-size:12.5px;font-weight:600;border:1.5px solid var(--border2);background:var(--surface);color:var(--text2);margin-bottom:12px;appearance:none;-webkit-appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%235c6779' stroke-width='2'%3E%3Cpolyline points='6 9 12 15 18 9'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 10px center}
 .chip.active{background:var(--accent);border-color:var(--accent);color:#fff}
@@ -354,13 +371,14 @@ input[readonly],input:disabled,textarea[readonly],textarea:disabled,select:disab
 .ad-row-parcial td:first-child{box-shadow:inset 3px 0 0 var(--amber)}
 .ad-row-pendiente td:first-child{box-shadow:inset 3px 0 0 #c9903c}
 .ad-row-cobrado td:first-child{box-shadow:inset 3px 0 0 var(--green)}
-.ad-row-abierto td:first-child{box-shadow:inset 3px 0 0 var(--accent)}
-.ad-row-presupuesto td:first-child{box-shadow:inset 3px 0 0 var(--amber)}
-.ad-row-cerrado td:first-child{box-shadow:inset 3px 0 0 var(--text3)}
-.ad-row-rechazado td:first-child{box-shadow:inset 3px 0 0 #6b7280}
-.ad-row-vencido td:first-child{box-shadow:inset 3px 0 0 #d97706}
-.ad-row-facturado td:first-child{box-shadow:inset 3px 0 0 var(--green)}
-.ad-row-solicitado td:first-child{box-shadow:inset 3px 0 0 #c9903c}
+/* Ribete de cada fila de Proyectos: mismo color que la etiqueta del estado, más vivo y más ancho */
+.ad-row-abierto td:first-child{box-shadow:inset 6px 0 0 #22a652;background:linear-gradient(90deg,rgba(34,166,82,.10),transparent 70%)}
+.ad-row-presupuesto td:first-child{box-shadow:inset 6px 0 0 #2f6fe4;background:linear-gradient(90deg,rgba(47,111,228,.10),transparent 70%)}
+.ad-row-cerrado td:first-child{box-shadow:inset 6px 0 0 #e5483b;background:linear-gradient(90deg,rgba(229,72,59,.10),transparent 70%)}
+.ad-row-rechazado td:first-child{box-shadow:inset 6px 0 0 #7b8494;background:linear-gradient(90deg,rgba(123,132,148,.12),transparent 70%)}
+.ad-row-vencido td:first-child{box-shadow:inset 6px 0 0 #f59e0b;background:linear-gradient(90deg,rgba(245,158,11,.13),transparent 70%)}
+.ad-row-facturado td:first-child{box-shadow:inset 6px 0 0 #12305a;background:linear-gradient(90deg,rgba(18,48,90,.10),transparent 70%)}
+.ad-row-solicitado td:first-child{box-shadow:inset 6px 0 0 #8b5cf6;background:linear-gradient(90deg,rgba(139,92,246,.11),transparent 70%)}
 .ad-table-empty{text-align:center;color:var(--text3);padding:34px 14px!important;font-size:14px;white-space:normal!important}
 .ad-sub{opacity:.7;font-weight:600;font-size:11px}
 .ad-paginacion{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;margin-top:12px;color:#b8c5dc;font-size:13px}
@@ -978,28 +996,12 @@ input[readonly],input:disabled,textarea[readonly],textarea:disabled,select:disab
       <div class="stat-card"><div class="num" id="py-stat-inf">0</div><div class="lbl">Informes</div></div>
     </div>
     <div class="chip-row" id="py-scope"></div>
-    <select id="py-estado-select" class="chip-select" onchange="py_filtroEstado=this.value;renderProyectos()">
-      <option value="todos">Todos los estados</option>
-      <option value="solicitado">Solicitado</option>
-      <option value="abierto">Abierto</option>
-      <option value="presupuesto">Presupuesto</option>
-      <option value="cerrado">Cerrado</option>
-      <option value="rechazado">Rechazado</option>
-      <option value="vencido">Presupuesto vencido</option>
-      <option value="facturado">Facturado</option>
-      <option value="nofacturado">No facturados</option>
-    </select>
-    <div class="ad-toolbar">
-      <div class="ad-toolbar-left">
-        <button class="btn-tool" onclick="abrirNuevoProyecto()">+ Agregar</button>
-        <div class="ad-cols-wrap">
-          <button class="btn-tool" onclick="toggleSelectorColumnasProyectos(event)">☰ Columnas</button>
-          <div class="ad-cols-dropdown" id="py-cols-dropdown" style="display:none"></div>
-        </div>
-      </div>
-      <div class="search-bar ad-toolbar-search">
-        <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
-        <input type="text" id="py-search-input" placeholder="Buscar proyecto, cliente o responsable..." oninput="renderProyectos(this.value)" onkeydown="confirmarBusqueda('py',event)">
+    <div class="py-ebox" id="py-estado-box">
+      <button type="button" class="py-ebtn" id="py-ebtn" onclick="pyEstadoAbrirCerrar()"><span id="py-elabel">Todos los estados</span><span class="py-earrow">▾</span></button>
+      <div class="py-epanel" id="py-epanel" style="display:none">
+        <input type="text" id="py-einput" autocomplete="off" placeholder="🔍 Buscar o escribir estado…" oninput="pyEstadoEscribe()" onkeydown="pyEstadoTecla(event)">
+        <div id="py-edrop"></div>
+        <button type="button" class="py-eok" onclick="pyEstadoVer()">Ver proyectos ↵</button>
       </div>
     </div>
     <div class="ad-table-wrap">
@@ -2633,8 +2635,8 @@ async function hacerLogin(){
   document.getElementById('nav-stats').style.display = currentUserRol==='operario' ? 'none' : 'flex';
   document.getElementById('nav-facturacion').style.display = (currentUserRol==='administracion'||currentUserRol==='gerente') ? 'flex' : 'none';
   document.getElementById('nav-gestion').style.display = (currentUserRol==='administracion'||currentUserRol==='gerente') ? 'flex' : 'none';
-  document.getElementById('nav-resumen').style.display = (currentUserRol==='usuario'||currentUserRol==='administracion'||currentUserRol==='gerente') ? 'flex' : 'none';
-  document.getElementById('nav-horario').style.display = (currentUserRol==='operario'||currentUserRol==='administracion'||currentUserRol==='gerente') ? 'flex' : 'none';
+  document.getElementById('nav-resumen').style.display = currentUserRol==='usuario' ? 'flex' : 'none';   // Administración/Gerencia lo ven dentro de Facturación
+  document.getElementById('nav-horario').style.display = currentUserRol==='operario' ? 'flex' : 'none';   // Administración/Gerencia lo ven dentro de Gestión
   cargarDatos();
   cargarTodo(true);
 }
@@ -2803,7 +2805,7 @@ async function cargarDatos(){
   actualizarBadgeFacturacion();
   // Al entrar con un usuario siempre se arranca en Proyectos: "Mis proyectos" (Administración y Gerente: "Todos")
   py_scope = (currentUserRol==='administracion' || currentUserRol==='gerente' || currentUserRol==='operario') ? 'todos' : 'mios';
-  py_filtroEstado = 'todos';
+  py_filtros = [];
   reiniciarBusquedas();
   irA(currentUserRol==='operario' ? 'planificacion' : 'proyectos');
   setTimeout(chequearBorradoresPendientes, 400);
@@ -2919,6 +2921,26 @@ function volverAOrigen(origen, porDefecto){
   const y = scrollOrigen; scrollOrigen = 0;
   if(y && dest===origen) setTimeout(()=>{ const c = document.querySelector('.screen.active .content'); if(c) c.scrollTop = y; }, 60);
 }
+/* Administración y Gerencia: Resúmenes va junto a Facturación, y Carga horaria junto a Gestión (pestañas arriba de cada pantalla) */
+function montarSwitchSecciones(seccion){
+  const admin = currentUserRol==='administracion' || currentUserRol==='gerente';
+  const grupos = {
+    'scr-facturacion':[['facturacion','💰 Facturación'],['resumen','🧾 Resúmenes de trabajo']],
+    'scr-resumen':    [['facturacion','💰 Facturación'],['resumen','🧾 Resúmenes de trabajo']],
+    'scr-gestion':    [['gestion','⚙️ Gestión'],['horario','🕘 Carga horaria']],
+    'scr-horario':    [['gestion','⚙️ Gestión'],['horario','🕘 Carga horaria']]
+  };
+  Object.entries(grupos).forEach(([scr,tabs])=>{
+    const pantalla = document.getElementById(scr); if(!pantalla) return;
+    let barra = pantalla.querySelector(':scope > .sec-switch');
+    if(!barra){
+      barra = document.createElement('div'); barra.className = 'sec-switch';
+      const tb = pantalla.querySelector(':scope > .topbar'); if(tb) tb.after(barra); else pantalla.prepend(barra);
+    }
+    barra.style.display = admin ? 'flex' : 'none';
+    barra.innerHTML = tabs.map(([k,l])=>`<button class="chip ${seccion===k?'active':''}" onclick="irA('${k}')">${l}</button>`).join('');
+  });
+}
 function irA(seccion){
   if((seccion==='facturacion' || seccion==='gestion') && currentUserRol!=='administracion' && currentUserRol!=='gerente'){
     toast('Solo Administración puede ver esta sección');
@@ -2928,8 +2950,9 @@ function irA(seccion){
   document.getElementById('nav-proyectos').classList.toggle('active', seccion==='proyectos');
   document.getElementById('nav-stats').classList.toggle('active', seccion==='stats');
   document.getElementById('nav-planificacion').classList.toggle('active', seccion==='planificacion');
-  document.getElementById('nav-facturacion').classList.toggle('active', seccion==='facturacion');
-  document.getElementById('nav-gestion').classList.toggle('active', seccion==='gestion');
+  document.getElementById('nav-facturacion').classList.toggle('active', seccion==='facturacion' || seccion==='resumen');
+  document.getElementById('nav-gestion').classList.toggle('active', seccion==='gestion' || seccion==='horario');
+  montarSwitchSecciones(seccion);
   document.getElementById('nav-horario').classList.toggle('active', seccion==='horario');
   document.getElementById('nav-resumen').classList.toggle('active', seccion==='resumen');
   if(seccion==='proyectos'){ showScreen('scr-proyectos'); renderProyectos(); }
@@ -2951,7 +2974,70 @@ function selectUsuarioProyectosHTML(){
   return `<select class="chip-select py-chip-usr ${py_usuario?'activo':''}" style="margin-bottom:0" onchange="py_usuario=this.value;renderProyectos()"><option value="" ${!py_usuario?'selected':''}>Usuario: todos</option>${us.map(u=>`<option value="${u}" ${u===py_usuario?'selected':''}>${nombreUsuario(u)} (${STATE.proyectos.filter(p=>p.usuario===u).length})</option>`).join('')}</select>`;
 }
 function veTodosLosProyectos(){ return true; } // todos los usuarios ven todos los proyectos
-let py_filtroEstado = 'todos';
+let py_filtros = [];   // estados elegidos en el filtro (vacío = todos)
+const PY_ESTADOS = [
+  ['solicitado','Solicitado',['solicitados']],
+  ['abierto','Abierto',['abiertos']],
+  ['presupuesto','Presupuesto',['presupuestado','presupuestados','presupuestos']],
+  ['cerrado','Cerrado',['cerrados']],
+  ['rechazado','Rechazado',['rechazados']],
+  ['vencido','Presupuesto vencido',['vencidos','vencido']],
+  ['facturado','Facturado',['facturados']],
+  ['nofacturado','No facturados',['no facturado','sin facturar','nofacturados']]
+];
+const pyNorm = t => (t||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').trim();
+function pyCoincide(txt){
+  const q = pyNorm(txt); if(!q) return PY_ESTADOS.slice();
+  return PY_ESTADOS.filter(([k,l,al])=> pyNorm(l).includes(q) || k.includes(q) || al.some(a=>pyNorm(a).startsWith(q) || q.startsWith(pyNorm(a))));
+}
+function pyEstadoToggle(k){
+  const i = py_filtros.indexOf(k);
+  if(i>=0) py_filtros.splice(i,1); else py_filtros.push(k);
+  const inp = document.getElementById('py-einput'); inp.value=''; inp.focus();
+  renderProyectos(); pyEstadoEscribe();
+}
+/* Cierra el panel y lleva a ver los proyectos filtrados */
+function pyEstadoVer(){
+  document.getElementById('py-epanel').style.display = 'none';
+  const inp = document.getElementById('py-einput'); if(inp){ inp.value=''; inp.blur(); }
+  renderProyectos();
+  const caja = document.getElementById('py-estado-box');
+  if(caja) caja.scrollIntoView({behavior:'smooth', block:'start'});
+}
+function pyEstadoAbrirCerrar(){
+  const p = document.getElementById('py-epanel');
+  if(p.style.display==='block'){ p.style.display='none'; }
+  else { p.style.display='block'; const inp=document.getElementById('py-einput'); inp.value=''; pyEstadoEscribe(); if(!('ontouchstart' in window)) inp.focus(); }
+}
+function pyEstadoEscribe(){
+  const inp = document.getElementById('py-einput'), dd = document.getElementById('py-edrop');
+  if(!inp || !dd) return;
+  // si escribió varios separados por coma / "y", se muestra el último
+  const partes = inp.value.split(/,|;|\sy\s/i); const actual = partes[partes.length-1];
+  const ops = pyCoincide(actual);
+  const filas = ops.map(([k,l],ix)=>`<div class="py-eop ${py_filtros.includes(k)?'on':''} ${ix===0&&actual.trim()?'sel':''}" onmousedown="event.preventDefault();pyEstadoToggle('${k}')"><span class="ck">${py_filtros.includes(k)?'✓':''}</span><span class="tx">${l}</span></div>`).join('');
+  const todos = (!actual.trim() && py_filtros.length) ? `<div class="py-eop py-eclear" onmousedown="event.preventDefault();py_filtros=[];renderProyectos();pyEstadoEscribe()"><span class="tx">✕ Quitar filtro (Todos los estados)</span></div>` : '';
+  dd.innerHTML = ops.length ? todos+filas : '<div class="py-eop" style="opacity:.6">Sin coincidencias</div>';
+}
+function pyEstadoTecla(e){
+  const inp = e.target;
+  if(e.key==='Enter' || e.key===','){
+    e.preventDefault(); e.stopPropagation();   // que no salte al siguiente campo
+    const partes = inp.value.split(/,|;|\sy\s/i).map(x=>x.trim()).filter(Boolean);
+    partes.forEach(t=>{ const m = pyCoincide(t)[0]; if(m && !py_filtros.includes(m[0])) py_filtros.push(m[0]); });
+    inp.value = '';
+    if(e.key==='Enter') pyEstadoVer(); else { renderProyectos(); inp.focus(); pyEstadoEscribe(); }
+  } else if(e.key==='Backspace' && !inp.value && py_filtros.length){
+    py_filtros.pop(); renderProyectos(); inp.focus(); pyEstadoEscribe();
+  } else if(e.key==='Escape'){ document.getElementById('py-epanel').style.display='none'; }
+}
+function pyRenderChips(){
+  const l = document.getElementById('py-elabel'), b = document.getElementById('py-ebtn'); if(!l) return;
+  const nombres = py_filtros.map(k=>{ const e=PY_ESTADOS.find(x=>x[0]===k); return e?e[1]:k; });
+  l.textContent = !nombres.length ? 'Todos los estados' : (nombres.length<=2 ? nombres.join(' + ') : nombres[0]+' + '+(nombres.length-1)+' más');
+  b.classList.toggle('activo', nombres.length>0);
+}
+document.addEventListener('click', ev=>{ const b=document.getElementById('py-estado-box'), p=document.getElementById('py-epanel'); if(b && p && !b.contains(ev.target)) p.style.display='none'; });
 function tieneAdmin(proyectoId){ return STATE.administracion.some(a=>a.proyectoId===proyectoId); }
 function proyectoFacturado(proyectoId){
   const a = STATE.administracion.find(x=>x.proyectoId===proyectoId);
@@ -3040,12 +3126,17 @@ function renderProyectos(filtroTexto){
     nombreUsuario(p.usuario).toLowerCase().includes(filtroTexto)
   );
 
-  document.getElementById('py-estado-select').value = py_filtroEstado;
+  pyRenderChips();
 
   if(py_scope!=='solicitados'){
-    if(py_filtroEstado==='facturado') lista = lista.filter(p=>tieneAdmin(p.id));
-    else if(py_filtroEstado==='nofacturado') lista = lista.filter(p=>!tieneAdmin(p.id) && (p.estado==='abierto' || p.estado==='cerrado') && !p.interno);   // con cobranza y todavía sin facturar
-    else if(py_filtroEstado!=='todos') lista = lista.filter(p=>p.estado===py_filtroEstado && !tieneAdmin(p.id));
+    if(py_filtros.length){
+      const cumple = (p,k)=>{
+        if(k==='facturado') return tieneAdmin(p.id);
+        if(k==='nofacturado') return !tieneAdmin(p.id) && (p.estado==='abierto' || p.estado==='cerrado') && !p.interno;   // con cobranza y todavía sin facturar
+        return p.estado===k && !tieneAdmin(p.id);
+      };
+      lista = lista.filter(p=>py_filtros.some(k=>cumple(p,k)));
+    }
   }
 
   document.getElementById('py-stat-total').textContent = lista.length;
