@@ -37,8 +37,17 @@
         const snap = await db.collection(col).get();
         return snap.docs.map(d=>({id:d.id, ...d.data()}));
       },
+      async getOne(col,id){ const d = await db.collection(col).doc(id).get(); return d.exists ? {id:d.id, ...d.data()} : null; },
       async set(col,id,data){ await db.collection(col).doc(id).set(data); },
-      async del(col,id){ await db.collection(col).doc(id).delete(); }
+      async del(col,id){ await db.collection(col).doc(id).delete(); },
+      // Escucha cambios en tiempo real de una colección (solo avisa lo que cambió, sin releer todo)
+      listen(col, cb){
+        return db.collection(col).onSnapshot(snap=>{
+          const cambios = snap.docChanges().filter(c=>!c.doc.metadata.hasPendingWrites)   // ignora lo que escribió este mismo dispositivo
+            .map(c=>({tipo:c.type, id:c.doc.id, data:{id:c.doc.id, ...c.doc.data()}}));
+          cb(cambios, snap.metadata.fromCache);
+        }, err=>console.warn('Escucha en tiempo real cortada ('+col+')', err));
+      }
     };
   }catch(e){
     console.warn('Firebase no disponible, modo memoria:', e);
@@ -1370,7 +1379,8 @@ input[readonly],input:disabled,textarea[readonly],textarea:disabled,select:disab
           <div id="af-adic-aviso" style="display:none;margin-top:8px;font-size:11.5px;font-weight:700;color:#92400e;background:#fffbeb;border:1px solid #f5c542;border-radius:8px;padding:7px 9px"></div>
           <label class="chk"><input type="checkbox" id="af-traslado-adicional" onchange="calcularCostoHoraAdmin()"> El traslado es adicional (no está incluido en el presupuesto)</label>
         </div></div>
-        <div class="field" style="grid-column:1/-1"><label style="display:flex;align-items:center;gap:8px;font-weight:700;text-transform:none;letter-spacing:0"><input type="checkbox" id="af-pdf-mostrar-horas" style="width:auto"> Mostrar horas trabajadas en el PDF <span style="font-weight:500;color:var(--text2);font-size:11.5px">(horario y horas de cada informe + total; proyectos bajo presupuesto)</span></label></div>
+        <div class="field" style="grid-column:1/-1"><label style="display:flex;align-items:center;gap:8px;font-weight:700;text-transform:none;letter-spacing:0"><input type="checkbox" id="af-pdf-incluir-detalle" style="width:auto" checked> Incluir el detalle de OT e Informes en el PDF <span style="font-weight:500;color:var(--text2);font-size:11.5px">(trabajo realizado, operarios, fotos)</span></label></div>
+        <div class="field" style="grid-column:1/-1"><label style="display:flex;align-items:center;gap:8px;font-weight:700;text-transform:none;letter-spacing:0"><input type="checkbox" id="af-pdf-mostrar-horas" style="width:auto"> Mostrar horas trabajadas en el PDF <span style="font-weight:500;color:var(--text2);font-size:11.5px">(horario y horas de cada OT/informe y en el costo de hora). Sin tildar, el PDF sale sin datos de horas pero con el trabajo realizado.</span></label></div>
         <div class="field" style="grid-column:1/-1;display:none"><label style="display:flex;align-items:center;gap:8px;font-weight:700;text-transform:none;letter-spacing:0"><input type="checkbox" id="af-pdf-mostrar-gastos" style="width:auto"> Mostrar materiales y otros gastos en el PDF <span style="font-weight:500;color:var(--text2);font-size:11.5px">(proyectos bajo presupuesto)</span></label></div>
 
         <div class="field c5"><label>Total facturado ($)</label><input type="text" id="af-total" readonly class="af-ro af-big"></div>
@@ -2794,6 +2804,7 @@ async function cargarDatos(){
       try{ HORARIOS = (await window.db.getAll('horarios')).filter(x=>!x.eliminado); }catch(e){ HORARIOS = []; console.warn('No se pudo leer horarios', e); }
       window._trashPr = pr.filter(x=>x.eliminado);
       vencerPresupuestos();
+      registrarBases();
       try{ const cfg = await window.db.getAll('configuracion'); cargarNombresRoles(cfg); cargarFeriados(cfg); const e = cfg.find(x=>x.id==='empresa'); LOGO_EMPRESA = (e && e.logo) || ''; LOGO_FONDO = (e && e.logoFondo) || 'claro'; aplicarLogoLogin(); }catch(_){}
     }
   }catch(e){
@@ -2810,6 +2821,44 @@ async function cargarDatos(){
   irA(currentUserRol==='operario' ? 'planificacion' : 'proyectos');
   setTimeout(chequearBorradoresPendientes, 400);
   iniciarMonitorInactividad();
+  iniciarTiempoReal();
+}
+/* ===== Actualización en tiempo real: lo que otro usuario guarda (ej. un técnico cierra una obra) aparece solo ===== */
+let _tiempoRealActivo = false, _trPrimera = {}, _trTimer = null;
+function iniciarTiempoReal(){
+  if(_tiempoRealActivo || !window.db || !window.db.listen) return;
+  _tiempoRealActivo = true;
+  [['proyectos', ()=>STATE.proyectos, v=>{STATE.proyectos=v;}],
+   ['administracion', ()=>STATE.administracion, v=>{STATE.administracion=v;}]].forEach(([col,get,set])=>{
+    _trPrimera[col] = true;
+    window.db.listen(col, (cambios)=>{
+      if(_trPrimera[col]){ _trPrimera[col] = false; return; }   // la primera carga ya la hizo cargarDatos()
+      let huboCambio = false;
+      cambios.forEach(c=>{
+        if(col==='proyectos' && c.id===editProyectoId && document.getElementById('scr-proyecto-form')?.classList.contains('active')) return;   // no pisar lo que se está editando
+        const lista = get(); const i = lista.findIndex(x=>x.id===c.id);
+        const borrado = c.tipo==='removed' || c.data.eliminado;
+        if(borrado){
+          if(i>=0){ lista.splice(i,1); huboCambio = true; }
+          if(col==='proyectos' && c.data.eliminado && window._trashPr && !window._trashPr.some(x=>x.id===c.id)) window._trashPr.push(c.data);
+        } else if(i>=0){ lista[i] = c.data; huboCambio = true; }
+        else { lista.push(c.data); huboCambio = true; }
+        if(col==='proyectos' && !borrado) registrarBase(c.data);
+      });
+      if(huboCambio){ clearTimeout(_trTimer); _trTimer = setTimeout(redibujarPantallaActual, 500); }
+    });
+  });
+}
+/* Redibuja la lista que se está viendo, sin navegar ni tocar formularios abiertos */
+function redibujarPantallaActual(){
+  try{
+    actualizarBadgeGestion(); actualizarBadgeFacturacion();
+    const act = id => document.getElementById(id)?.classList.contains('active');
+    if(act('scr-proyectos')) renderProyectos();
+    else if(act('scr-stats')) renderStats();
+    else if(act('scr-facturacion')) renderAdmin();
+    else if(act('scr-gestion')) renderGestion();
+  }catch(e){ console.warn('No se pudo redibujar', e); }
 }
 let pantallaActual = 'proyectos';
 async function refrescarDatos(){
@@ -2837,6 +2886,7 @@ async function refrescarDatos(){
       try{ HORARIOS = (await window.db.getAll('horarios')).filter(x=>!x.eliminado); }catch(e){ HORARIOS = []; console.warn('No se pudo leer horarios', e); }
       window._trashPr = pr.filter(x=>x.eliminado);
       vencerPresupuestos();
+      registrarBases();
     }
     actualizarBadgeGestion();
     actualizarBadgeFacturacion();
@@ -2852,9 +2902,40 @@ async function refrescarDatos(){
   }
   if(btn) setTimeout(()=>btn.classList.remove('girando'), 500);
 }
+/* ===== Protección contra pisadas: si otra persona guardó el mismo proyecto mientras este estaba abierto, se combinan los cambios ===== */
+const _BASES = {};   // lo último que esta pantalla sabía de cada proyecto (ids de OT/informes, estado, versión)
+function registrarBase(p){
+  if(!p || !p.id) return;
+  _BASES[p.id] = { ots:new Set((p.ots||[]).map(x=>x.id)), informes:new Set((p.informes||[]).map(x=>x.id)), estado:p.estado, ver:p.ultimaActualizacion||0 };
+}
+function registrarBases(){ (STATE.proyectos||[]).forEach(registrarBase); }
+async function combinarConNube(obj){
+  const base = _BASES[obj.id];
+  if(!base || !window.db || !window.db.getOne) return false;
+  let remoto = null;
+  try{ remoto = await window.db.getOne('proyectos', obj.id); }catch(e){ return false; }
+  if(!remoto || (remoto.ultimaActualizacion||0) <= base.ver) return false;   // nadie lo tocó desde que lo cargamos
+  let combino = false;
+  ['ots','informes'].forEach(k=>{
+    const locales = new Set((obj[k]||[]).map(x=>x.id));
+    (remoto[k]||[]).forEach(r=>{
+      if(!locales.has(r.id) && !base[k].has(r.id)){ (obj[k] = obj[k]||[]).push(r); combino = true; }   // lo cargó otra persona: se conserva
+    });
+  });
+  if(remoto.estado !== base.estado && obj.estado === base.estado){ obj.estado = remoto.estado; combino = true; }   // otra persona cambió el estado (ej. cerró la obra) y acá no se tocó
+  if(combino){ obj.ultimaActualizacion = Math.max(obj.ultimaActualizacion||0, remoto.ultimaActualizacion||0) + 1; }
+  return combino;
+}
 async function guardarEnDB(col, obj){
   if(window.db){
-    try{ await window.db.set(col, obj.id, obj); }
+    try{
+      if(col==='proyectos'){
+        const combino = await combinarConNube(obj);
+        if(combino) toast('Se sumaron cambios que otra persona cargó en este proyecto');
+      }
+      await window.db.set(col, obj.id, obj);
+      if(col==='proyectos') registrarBase(obj);
+    }
     catch(e){ console.warn('Error guardando', e); toast('No se pudo sincronizar con la nube'); }
   }
 }
@@ -6419,6 +6500,7 @@ function abrirNuevoAdmin(proyectoIdPreseleccionado){
   document.getElementById('af-tipo-factura').value = '';
   document.getElementById('af-pdf-mostrar-gastos').checked = false;
   document.getElementById('af-pdf-mostrar-horas').checked = false;
+  document.getElementById('af-pdf-incluir-detalle').checked = true;
   document.getElementById('af-adicionales').value = '';
   document.getElementById('af-traslado-adicional').checked = false;
   ['af-costohora','af-costohoras-total','af-horas-ponderadas','af-precio-combustible','af-costo-km','af-km-traslado','af-total','af-traslado','af-materiales','af-gastos','af-horas','af-descuento'].forEach(id=>document.getElementById(id).value='');
@@ -6458,6 +6540,7 @@ function abrirAdmin(id){
   document.getElementById('af-gastos').value = a.gastos ? formatDinero(a.gastos) : '';
   document.getElementById('af-pdf-mostrar-gastos').checked = !!a.pdfMostrarGastos;
   document.getElementById('af-pdf-mostrar-horas').checked = !!a.pdfMostrarHoras;
+  document.getElementById('af-pdf-incluir-detalle').checked = a.pdfIncluirDetalle !== false;
   { const ai = a.adicionalesItems!=null ? a.adicionalesItems : (a.adicionales||0); document.getElementById('af-adicionales').value = ai ? formatDinero(ai) : ''; }
   document.getElementById('af-traslado-adicional').checked = !!a.trasladoAdicional;
   document.getElementById('af-horas').value = a.horas ? formatHorasComa(a.horas) : '';
@@ -6654,6 +6737,7 @@ async function guardarAdmin(seguir){
   obj.presupuestoIncluyeGastos = presupuestoVigenteAdmin() > 0;
   obj.pdfMostrarGastos = document.getElementById('af-pdf-mostrar-gastos').checked;
   obj.pdfMostrarHoras = document.getElementById('af-pdf-mostrar-horas').checked;
+  obj.pdfIncluirDetalle = document.getElementById('af-pdf-incluir-detalle').checked;
   obj.adicionalesItems = obj.presupuestoIncluyeGastos ? parseDineroInput(document.getElementById('af-adicionales')) : 0;
   obj.trasladoAdicional = obj.presupuestoIncluyeGastos && document.getElementById('af-traslado-adicional').checked;
   obj.horasPonderadas = af_horasPonderadas;
@@ -6732,11 +6816,11 @@ async function exportarPdfAdmin(accion){
   // Proyecto bajo presupuesto: los gastos están incluidos en el total, así que materiales y otros gastos son opcionales
   const bajoPresupuesto = !!a.presupuestoIncluyeGastos || !!(p && (Number(p.presupuestoMonto)>0 || p.presupuestoArchivo));
   if(!bajoPresupuesto){
-    y = pdfFila(doc, y, 'Costo de hora', `${formatDinero(a.costoHora)}  (${formatHoras(a.horas)})`);
+    y = pdfFila(doc, y, 'Costo de hora', a.pdfMostrarHoras ? `${formatDinero(a.costoHora)}  (${formatHoras(a.horas)})` : formatDinero(a.costoHora));
     y = pdfFila(doc, y, 'Costo de horas', formatDinero(a.costoHorasTotal!=null ? a.costoHorasTotal : (a.costoHora*a.horas)));
     y = pdfFila(doc, y, 'Costo de traslado', `${formatDinero(a.traslado)}  (${a.kmTraslado || 0} km)`);
   }
-  if(bajoPresupuesto && a.pdfMostrarHoras) y = pdfFila(doc, y, 'Horas trabajadas (total)', formatHoras(a.horas));
+  if(a.pdfMostrarHoras) y = pdfFila(doc, y, 'Horas trabajadas (total)', formatHoras(a.horas));
   if(!bajoPresupuesto){   // solo se cobra y se muestra lo tildado como ADICIONAL
     const _sumMat = items.flatMap(it=>it.materiales||[]).filter(m=>m.adicional).reduce((t,m)=>t+(Number(m.cantidad)||0)*(Number(m.precio)||0),0);
     y = pdfFila(doc, y, 'Costo de materiales', formatDinero(_sumMat));
@@ -6782,7 +6866,8 @@ async function exportarPdfAdmin(accion){
   }
   y += 4;
 
-  if(p && p.ots && p.ots.length){
+  const incluirDetalle = a.pdfIncluirDetalle !== false;
+  if(incluirDetalle && p && p.ots && p.ots.length){
     doc.addPage();
     y = 20;
     y = pdfSeccion(doc, y, 4, 'Detalle de OT');
@@ -6809,8 +6894,8 @@ async function exportarPdfAdmin(accion){
       y = pdfFila(doc, y, 'Operarios', operariosTexto);
       y = pdfFila(doc, y, 'Equipo', equiposTexto);
       y = pdfFila(doc, y, 'Km al cliente', ot.traslado?.kmCliente ? `${ot.traslado.kmCliente} km` : '');
-      if(horaInicioOt || horaFinOt) y = pdfFila(doc, y, 'Horario', `${horaInicioOt||'-'} a ${horaFinOt||'-'}`);
-      if(horasTotalesOt>0) y = pdfFila(doc, y, 'Horas totales', formatHoras(horasTotalesOt));
+      if(a.pdfMostrarHoras && (horaInicioOt || horaFinOt)) y = pdfFila(doc, y, 'Horario', `${horaInicioOt||'-'} a ${horaFinOt||'-'}`);
+      if(a.pdfMostrarHoras && horasTotalesOt>0) y = pdfFila(doc, y, 'Horas totales', formatHoras(horasTotalesOt));
       y = pdfFila(doc, y, 'Trabajo realizado', ot.trabajo);
       y += 3;
       const agregarFotosAdmin = (titulo, fotos)=>{
@@ -6831,7 +6916,7 @@ async function exportarPdfAdmin(accion){
     });
   }
 
-  if(p && p.informes && p.informes.length){
+  if(incluirDetalle && p && p.informes && p.informes.length){
     doc.addPage();
     y = 20;
     y = pdfSeccion(doc, y, 5, 'Detalle de Informes');
@@ -6842,8 +6927,8 @@ async function exportarPdfAdmin(accion){
       const horaFinInf = horariosInf.length ? horariosInf.map(o=>o.hasta).sort().slice(-1)[0] : '';
       const operariosTextoInf = (inf.operarios||[]).filter(o=>o.nombre).map(o=>o.nombre).join(', ');
       let alturaEstimadaInf = 6 + estimarAlturaValor(doc, operariosTextoInf) + estimarAlturaValor(doc, tecnicoResponsable(p, inf.tecnico))
-        + ((!bajoPresupuesto || a.pdfMostrarHoras) && (horaInicioInf||horaFinInf) ? estimarAlturaValor(doc, `${horaInicioInf||'-'} a ${horaFinInf||'-'}`) : 0)
-        + ((!bajoPresupuesto || a.pdfMostrarHoras) ? estimarAlturaValor(doc, formatHoras(horasTotalesInf)) : 0)
+        + (a.pdfMostrarHoras && (horaInicioInf||horaFinInf) ? estimarAlturaValor(doc, `${horaInicioInf||'-'} a ${horaFinInf||'-'}`) : 0)
+        + (a.pdfMostrarHoras ? estimarAlturaValor(doc, formatHoras(horasTotalesInf)) : 0)
         + estimarAlturaValor(doc, inf.trabajo) + 3
         + estimarAlturaFotos((inf.fotosInicio||[]).length) + estimarAlturaFotos((inf.fotosFin||[]).length);
       if(y + alturaEstimadaInf > 282 && alturaEstimadaInf <= 262){ doc.addPage(); y = 20; }
@@ -6854,8 +6939,8 @@ async function exportarPdfAdmin(accion){
       y += 6;
       y = pdfFila(doc, y, 'Técnico responsable', tecnicoResponsable(p, inf.tecnico));
       y = pdfFila(doc, y, 'Operarios', operariosTextoInf);
-      if((!bajoPresupuesto || a.pdfMostrarHoras) && (horaInicioInf || horaFinInf)) y = pdfFila(doc, y, 'Horario', `${horaInicioInf||'-'} a ${horaFinInf||'-'}`);
-      if(!bajoPresupuesto || a.pdfMostrarHoras) y = pdfFila(doc, y, 'Horas trabajadas', formatHoras(horasTotalesInf));
+      if(a.pdfMostrarHoras && (horaInicioInf || horaFinInf)) y = pdfFila(doc, y, 'Horario', `${horaInicioInf||'-'} a ${horaFinInf||'-'}`);
+      if(a.pdfMostrarHoras) y = pdfFila(doc, y, 'Horas trabajadas', formatHoras(horasTotalesInf));
       y = pdfFila(doc, y, 'Trabajo realizado', inf.trabajo);
       y += 3;
       const agregarFotosAdminInf = (titulo, fotos)=>{
