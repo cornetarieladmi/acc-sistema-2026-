@@ -1234,6 +1234,7 @@ input[readonly],input:disabled,textarea[readonly],textarea:disabled,select:disab
       <div class="ad-toolbar-left">
         <button class="btn-tool" onclick="abrirNuevoAdmin()">+ Agregar</button>
         <button class="btn-tool" onclick="exportarExcelFacturacion()">↓ Exportar</button>
+        <button class="btn-tool" id="btn-ajustar-pct-todos" onclick="ajustarPctTodosLosRegistros()" title="Corrige los registros guardados cuyos porcentajes de operarios no suman 100%">% Ajustar a 100</button>
         <div class="ad-cols-wrap">
           <button class="btn-tool" onclick="toggleSelectorColumnasAdmin(event)">☰ Columnas</button>
           <div class="ad-cols-dropdown" id="ad-cols-dropdown" style="display:none"></div>
@@ -2280,7 +2281,7 @@ async function precargarUsuarios(){
       overrides.forEach(o=> PASSWORD_OVERRIDES[o.id] = o.pass);
       const op = await window.db.getAll('operarios');
       OPERARIOS_LOGIN = op.filter(x=>!x.eliminado && x.usuario && x.pass);
-      try{ const cfg = await window.db.getAll('configuracion'); cargarNombresRoles(cfg); cargarFeriados(cfg); const e = cfg.find(x=>x.id==='empresa'); if(e){ LOGO_EMPRESA = e.logo || ''; LOGO_FONDO = e.logoFondo || 'claro'; aplicarLogoLogin(); } }catch(_){}
+      try{ const cfg = await window.db.getAll('configuracion'); cargarNombresRoles(cfg); cargarFeriados(cfg); MIGRACIONES = cfg.find(x=>x.id==='migraciones') || {id:'migraciones'}; const e = cfg.find(x=>x.id==='empresa'); if(e){ LOGO_EMPRESA = e.logo || ''; LOGO_FONDO = e.logoFondo || 'claro'; aplicarLogoLogin(); } }catch(_){}
     }
   }catch(e){ console.warn('No se pudieron precargar usuarios', e); }
 }
@@ -2345,6 +2346,18 @@ function soloFecha(v){
 }
 /* Convierte "DD/MM/AAAA" o "DD-MM-AAAA" a timestamp, para poder ordenar por fecha */
 /* Porcentaje con 2 decimales (formato es-AR: 33,33%) */
+/* Reparte porcentajes (a 2 decimales) para que la suma dé exactamente el objetivo (100 por defecto): método del mayor resto */
+function repartirPct(pesos, objetivo){
+  objetivo = objetivo==null ? 100 : objetivo;
+  const total = pesos.reduce((s,v)=>s+(Number(v)||0),0);
+  if(!pesos.length || total<=0) return pesos.map(()=>0);
+  const meta = Math.round(objetivo*100);
+  const cent = pesos.map(v=>(Number(v)||0)/total*meta);
+  const base = cent.map(Math.floor);
+  let resto = meta - base.reduce((a,b)=>a+b,0);
+  cent.map((c,i)=>[c-Math.floor(c),i]).sort((a,b)=>b[0]-a[0]).forEach(([,i])=>{ if(resto>0){ base[i]++; resto--; } });
+  return base.map(b=>b/100);
+}
 function fmtPct(n){ return (Number(n)||0).toLocaleString('es-AR',{minimumFractionDigits:2,maximumFractionDigits:2}) + '%'; }
 const ETIQUETA_ESTADO = { vencido:'Presupuesto vencido' };
 function etiquetaEstado(e){ return ETIQUETA_ESTADO[e] || e; }
@@ -2805,7 +2818,7 @@ async function cargarDatos(){
       window._trashPr = pr.filter(x=>x.eliminado);
       vencerPresupuestos();
       registrarBases();
-      try{ const cfg = await window.db.getAll('configuracion'); cargarNombresRoles(cfg); cargarFeriados(cfg); const e = cfg.find(x=>x.id==='empresa'); LOGO_EMPRESA = (e && e.logo) || ''; LOGO_FONDO = (e && e.logoFondo) || 'claro'; aplicarLogoLogin(); }catch(_){}
+      try{ const cfg = await window.db.getAll('configuracion'); cargarNombresRoles(cfg); cargarFeriados(cfg); MIGRACIONES = cfg.find(x=>x.id==='migraciones') || {id:'migraciones'}; const e = cfg.find(x=>x.id==='empresa'); LOGO_EMPRESA = (e && e.logo) || ''; LOGO_FONDO = (e && e.logoFondo) || 'claro'; aplicarLogoLogin(); }catch(_){}
     }
   }catch(e){
     console.warn('No se pudo leer Firebase, se trabaja en memoria', e);
@@ -3985,6 +3998,7 @@ function renderResumenProyecto(){
       if(tec){ const x = filasP[tec] = filasP[tec] || {h:0, tot:0, fijo:0}; x.tot += 5; x.fijo = 5; }
     }
     const lista = Object.entries(filasP).sort((a,b)=>b[1].tot-a[1].tot);
+    { const aj = repartirPct(lista.map(([,x])=>x.tot)); lista.forEach(([,x],i)=>{ x.tot = aj[i]; }); }   // que la suma dé 100%
     const maxT = Math.max(1, ...lista.map(([,x])=>x.tot));
     pctBox.innerHTML = lista.length ? `
       <div style="font-size:11px;font-weight:700;color:var(--text2);text-transform:uppercase;letter-spacing:.06em;margin-bottom:2px">Participación por operario (horas + 5% fijo del técnico)</div>
@@ -5352,8 +5366,10 @@ function renderStats(filtroTexto){
     });
   }
   const totalHorasPeriodo = Object.values(datosOperarios).reduce((s,h)=>s+h,0);
-  const filasOperariosPeriodo = Object.entries(datosOperarios).sort((a,b)=>b[1]-a[1]).map(([nombre,horas])=>{
-    const pct = totalHorasPeriodo>0 ? +((horas/totalHorasPeriodo)*100).toFixed(2) : 0;
+  const ordenOpPeriodo = Object.entries(datosOperarios).sort((a,b)=>b[1]-a[1]);
+  const pctsOpPeriodo = repartirPct(ordenOpPeriodo.map(([,h])=>h));   // suma exacta 100%
+  const filasOperariosPeriodo = ordenOpPeriodo.map(([nombre,horas],ix)=>{
+    const pct = pctsOpPeriodo[ix];
     return `<div class="stat-bar-row">
       <div class="stat-bar-top"><span>${nombre}</span><b>${fmtPct(pct)} &nbsp; ${formatHoras(horas)}</b></div>
       <div class="stat-bar-track"><div class="stat-bar-fill" style="width:${pct}%"></div></div>
@@ -5427,8 +5443,14 @@ function renderStats(filtroTexto){
     html += `<div class="box">
       <div class="section-head" style="margin-bottom:4px">Facturado por operario (con 5% fijo del responsable)${st_periodoValor?' — '+formatPeriodoLabel(st_periodoValor, st_periodoTipo):' — todos los períodos'}</div>
       <div style="font-size:11.5px;color:var(--text2);margin-bottom:12px">Según los % cargados en cada registro de Facturación (incluyen el 5% fijo del responsable), aplicados al total facturado. ${nProy} proyecto(s) · ${formatDinero(pool)}.${nSinOp?` ${nSinOp} registro(s) sin operarios cargados no se incluyen.`:''}</div>
-      ${filasF.length ? filasF.map(([n,x])=>{
-        const pctT = pool>0 ? x.monto/pool*100 : 0, pctF = pool>0 ? x.fijo/pool*100 : 0;
+      ${filasF.length ? (()=>{
+        // Los % salen ajustados para que sumen 100,00: primero el 5% fijo, después el resto por trabajo; el total de cada uno es la suma de ambos
+        const fijosAj = repartirPct(filasF.map(([,x])=>x.fijo), Math.round(filasF.reduce((s,[,x])=>s+x.fijo,0)/(pool||1)*10000)/100);
+        const trabAj = repartirPct(filasF.map(([,x])=>x.monto-x.fijo), 100 - fijosAj.reduce((a,b)=>a+b,0));
+        filasF.forEach(([,x],i)=>{ x.pF = fijosAj[i]; x.pT = Math.round((fijosAj[i]+trabAj[i])*100)/100; });
+        return filasF;
+      })().map(([n,x])=>{
+        const pctT = x.pT, pctF = x.pF;
         return `<div class="stat-bar-row">
           <div class="stat-bar-top"><span>${n}</span><b>${fmtPct(pctT)} &nbsp; ${formatDinero(x.monto)}</b></div>
           <div class="stat-bar-track"><div class="stat-bar-fill" style="width:${x.monto/maxM*100}%"></div></div>
@@ -5746,6 +5768,7 @@ let ad_listaActual = [];
 let ad_periodoTipo = 'mes';
 let ad_periodoValor = '';
 function renderAdmin(filtroTexto){
+  actualizarBotonAjustePct();
   filtroTexto = busquedaEfectiva('ad', filtroTexto);
   renderFacturarBox();
   document.getElementById('ad-count').textContent = STATE.administracion.length + ' registro' + (STATE.administracion.length===1?'':'s');
@@ -5823,12 +5846,12 @@ function renderAdmin(filtroTexto){
       <div class="stat-card stat-card-subtle tono-verde">
         <div class="num">${formatDineroCorto(totalCobrado)}</div>
         <div class="lbl">Cobrado</div>
-        <div class="stat-sub">${fmtPct(totalFacturado>0?totalCobrado/totalFacturado*100:0)} · ${pr(nCobrados)} saldados</div>
+        <div class="stat-sub">${fmtPct(totalFacturado>0?repartirPct([totalCobrado,totalPendiente])[0]:0)} · ${pr(nCobrados)} saldados</div>
       </div>
       <div class="stat-card stat-card-subtle tono-ambar">
         <div class="num">${formatDineroCorto(totalPendiente)}</div>
         <div class="lbl">Pendiente</div>
-        <div class="stat-sub">${fmtPct(totalFacturado>0?totalPendiente/totalFacturado*100:0)} · ${pr(nConSaldo)} con saldo</div>
+        <div class="stat-sub">${fmtPct(totalFacturado>0?repartirPct([totalCobrado,totalPendiente])[1]:0)} · ${pr(nConSaldo)} con saldo</div>
       </div>
     </div>
     <div class="stat-filtros">${filtrosActivos.length ? 'Resumen de: ' + filtrosActivos.join(' · ') : 'Resumen de todos los registros'}</div>`;
@@ -6578,6 +6601,25 @@ function ajustarPct100(lista){
   lista.forEach((o,i)=>{ o.pct = base[i]/100; });
   return lista;
 }
+/* Revisa todos los registros de Facturación y deja en 100,00% los que no sumaban exacto */
+async function ajustarPctTodosLosRegistros(){
+  if(bloqueadoPorSoloLectura()) return;
+  const desajustados = (STATE.administracion||[]).filter(a=>{
+    const ops = a.operarios||[]; if(!ops.length) return false;
+    const suma = ops.reduce((x,o)=>x+(Number(o.pct)||0),0);
+    return suma>0 && Math.abs(Math.round(suma*100)/100 - 100) >= 0.005;
+  });
+  if(!desajustados.length){ MIGRACIONES.pct100 = true; await guardarEnDB('configuracion', MIGRACIONES); actualizarBotonAjustePct(); toast('Todos los registros ya suman 100%. Se retiró el botón: de ahora en más se ajusta solo al guardar'); return; }
+  confirmarEnApp(`${desajustados.length} registro(s) de Facturación tienen porcentajes de operarios que no suman 100%. ¿Ajustarlos? Solo cambia la diferencia de centésimas; los montos no se tocan.`, async ()=>{
+    for(const a of desajustados){ ajustarPct100(a.operarios); await guardarEnDB('administracion', a); }
+    MIGRACIONES.pct100 = true; await guardarEnDB('configuracion', MIGRACIONES);   // única vez: el botón se retira y de ahora en más se ajusta solo al guardar
+    renderAdmin(); toast(`Listo: ${desajustados.length} registro(s) ajustados a 100%. De ahora en más se ajusta solo al guardar`);
+  }, 'Ajustar');
+}
+let MIGRACIONES = {id:'migraciones'};   // marcas de tareas de única vez ya hechas (documento configuracion/migraciones)
+function actualizarBotonAjustePct(){
+  const b = document.getElementById('btn-ajustar-pct-todos'); if(b) b.style.display = MIGRACIONES.pct100 ? 'none' : '';
+}
 function ajustarPctAdminManual(){ ajustarPct100(af_operarios); renderOperariosAdmin(); toast('Porcentajes ajustados para que sumen 100%'); }
 function actualizarSumaPctAdmin(){
   const el = document.getElementById('af-pct-suma'); if(!el) return;
@@ -6786,6 +6828,9 @@ async function guardarAdmin(seguir){
   obj.saldoPendiente = Math.max(0, obj.totalConIva - obj.montoPagado);
   obj.estadoCobro = obj.montoPagado<=0 ? 'pendiente' : (obj.montoPagado>=obj.totalConIva ? 'cobrado' : 'parcial');
   obj.obs = document.getElementById('af-obs').value;
+  // Ajuste automático: si la suma se desvía solo por redondeo (hasta medio punto), se deja en 100,00 exacto
+  { const sp = af_operarios.reduce((x,o)=>x+(Number(o.pct)||0),0);
+    if(sp>0 && Math.abs(sp-100)>=0.005 && Math.abs(sp-100)<=0.5) ajustarPct100(af_operarios); }
   obj.operarios = af_operarios;
   obj.eliminado = false;
 
