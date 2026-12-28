@@ -5164,7 +5164,7 @@ function statsDeProyectoPeriodo(p, periodoValor, periodoTipo){
   if(fc){
     if(keyPeriodo(fc, periodoTipo) !== periodoValor) return {horas:0, operarios:[], fuente:'cierre', tieneActividad:false};
     const t = horasTotalesPorOperario(p);
-    return {horas:t.total, operarios:Object.entries(t.mapa).map(([nombre,horas])=>({nombre,horas,pct:t.total>0?+((horas/t.total)*100).toFixed(2):0})), fuente:'cierre', tieneActividad:true};
+    return {horas:t.total, operarios: ajustarPct100(Object.entries(t.mapa).map(([nombre,horas])=>({nombre,horas,pct:t.total>0?+((horas/t.total)*100).toFixed(2):0}))), fuente:'cierre', tieneActividad:true};
   }
   const items = [...(p.ots||[]), ...(p.informes||[])].filter(it=> keyPeriodo(it.fecha, periodoTipo) === periodoValor);
   const acumulado = {};
@@ -5177,7 +5177,7 @@ function statsDeProyectoPeriodo(p, periodoValor, periodoTipo){
   const horasTotal = Object.values(acumulado).reduce((s,h)=>s+h,0);
   return {
     horas: horasTotal,
-    operarios: Object.entries(acumulado).map(([nombre,horas])=>({nombre, horas, pct: horasTotal>0 ? +((horas/horasTotal)*100).toFixed(2) : 0})),
+    operarios: ajustarPct100( Object.entries(acumulado).map(([nombre,horas])=>({nombre, horas, pct: horasTotal>0 ? +((horas/horasTotal)*100).toFixed(2) : 0}))),
     fuente: 'periodo',
     tieneActividad: items.length>0
   };
@@ -5205,7 +5205,7 @@ function statsDeProyecto(p){
   if(horasTotal>0){
     return {
       horas: horasTotal,
-      operarios: Object.entries(acumulado).map(([nombre,horas])=>({nombre, horas, pct: +((horas/horasTotal)*100).toFixed(2)})),
+      operarios: ajustarPct100( Object.entries(acumulado).map(([nombre,horas])=>({nombre, horas, pct: +((horas/horasTotal)*100).toFixed(2)}))),
       fuente: 'informe'
     };
   }
@@ -6566,6 +6566,27 @@ function validarOperarioDuplicadoAdmin(i){
     renderOperariosAdmin();
   }
 }
+/* Redondea los % a 2 decimales y reparte el resto para que la suma dé exactamente 100,00 (método del mayor resto) */
+function ajustarPct100(lista){
+  if(!lista || !lista.length) return lista;
+  const total = lista.reduce((s,o)=>s+(Number(o.pct)||0),0);
+  if(total<=0) return lista;
+  const centesimos = lista.map(o=>(Number(o.pct)||0)/total*10000);    // en centésimas de punto
+  const base = centesimos.map(Math.floor);
+  let resto = 10000 - base.reduce((a,b)=>a+b,0);
+  centesimos.map((c,i)=>[c-Math.floor(c),i]).sort((a,b)=>b[0]-a[0]).forEach(([,i])=>{ if(resto>0){ base[i]++; resto--; } });
+  lista.forEach((o,i)=>{ o.pct = base[i]/100; });
+  return lista;
+}
+function ajustarPctAdminManual(){ ajustarPct100(af_operarios); renderOperariosAdmin(); toast('Porcentajes ajustados para que sumen 100%'); }
+function actualizarSumaPctAdmin(){
+  const el = document.getElementById('af-pct-suma'); if(!el) return;
+  const suma = Math.round(af_operarios.reduce((s,o)=>s+(Number(o.pct)||0),0)*100)/100;
+  const ok = Math.abs(suma-100) < 0.005;
+  el.textContent = suma.toLocaleString('es-AR',{minimumFractionDigits:2,maximumFractionDigits:2}) + ' %';
+  el.style.color = ok ? 'var(--green)' : 'var(--red)';
+  const b = document.getElementById('af-pct-ajustar'); if(b) b.style.display = (ok || !af_operarios.length) ? 'none' : 'inline-block';
+}
 function renderOperariosAdmin(){
   const tbody = document.getElementById('af-op-tbody');
   tbody.innerHTML = af_operarios.map((o,i)=>`
@@ -6573,11 +6594,12 @@ function renderOperariosAdmin(){
       <td><input type="text" value="${o.nombre||''}" placeholder="Nombre" oninput="af_operarios[${i}].nombre=this.value" onblur="validarOperarioDuplicadoAdmin(${i})"></td>
       <td style="text-align:center"><input type="checkbox" ${o.aCargo?'checked':''} onchange="marcarACargoAdmin(${i})"></td>
       <td><input type="text" inputmode="decimal" value="${o.horas?formatHorasComa(o.horas):''}" placeholder="0hs" style="text-align:right" oninput="af_operarios[${i}].horas=parseHorasInput(this)" onblur="formatearInputHoras(this);sincronizarHorasTotalAdmin();autoDistribuirPctAdmin();calcularCostoHoraAdmin()"></td>
-      <td><input type="number" step="0.01" value="${o.pct||0}" min="0" max="100" style="text-align:center;font-family:var(--mono);font-weight:600" oninput="af_operarios[${i}].pct=Number(this.value)"></td>
+      <td><input type="number" step="0.01" value="${o.pct||0}" min="0" max="100" style="text-align:center;font-family:var(--mono);font-weight:600" oninput="af_operarios[${i}].pct=Number(this.value);actualizarSumaPctAdmin()"></td>
       <td><input type="number" readonly value="${(o.costoHora||0).toFixed(2)}" style="text-align:right"></td>
       <td><button class="op-del" onclick="af_operarios.splice(${i},1);sincronizarHorasTotalAdmin();autoDistribuirPctAdmin();calcularCostoHoraAdmin()">✕</button></td>
     </tr>
-  `).join('');
+  `).join('') + (af_operarios.length ? `<tr><td colspan="3" style="text-align:right;font-weight:700;font-size:12px;color:var(--text2)">Suma de porcentajes</td><td style="text-align:center;font-family:var(--mono);font-weight:800" id="af-pct-suma"></td><td colspan="2"><button type="button" id="af-pct-ajustar" class="btn-tool" style="display:none;padding:4px 10px;font-size:11px" onclick="ajustarPctAdminManual()">Ajustar a 100%</button></td></tr>` : '');
+  actualizarSumaPctAdmin();
 }
 function sincronizarHorasTotalAdmin(){
   if(!af_operarios.length) return;
@@ -6606,6 +6628,7 @@ function autoDistribuirPctAdmin(){
       o.pct = +(parteProporcional + (o===aCargo ? 5 : 0)).toFixed(2);
     });
   }
+  ajustarPct100(af_operarios);
   renderOperariosAdmin();
   toast('Porcentajes calculados: 5% fijo para el técnico a cargo + 95% a prorrata de horas (incluye las suyas si cargó)');
 }
