@@ -1276,6 +1276,7 @@ input[readonly],input:disabled,textarea[readonly],textarea:disabled,select:disab
     <div id="tab-usuarios" style="display:none"><div id="ad-usuarios-box"></div></div>
     <div id="tab-equipos" style="display:none"><div id="ad-equipos-box"></div></div>
     <div id="tab-empresa" style="display:none"><div id="ad-empresa-box"></div></div>
+    <div id="gestion-almacenamiento" style="margin-top:18px"></div>
   </div>
 </div>
 
@@ -2836,6 +2837,7 @@ async function cargarDatos(){
   setTimeout(chequearBorradoresPendientes, 400);
   iniciarMonitorInactividad();
   iniciarTiempoReal();
+  if(currentUserRol==='administracion') programarAvisoBackup();
 }
 /* ===== Actualización en tiempo real: lo que otro usuario guarda (ej. un técnico cierra una obra) aparece solo ===== */
 let _tiempoRealActivo = false, _trPrimera = {}, _trTimer = null;
@@ -3048,6 +3050,7 @@ function irA(seccion){
   document.getElementById('nav-facturacion').classList.toggle('active', seccion==='facturacion' || seccion==='resumen');
   document.getElementById('nav-gestion').classList.toggle('active', seccion==='gestion' || seccion==='horario');
   montarSwitchSecciones(seccion);
+  if(seccion==='gestion') montarAlmacenamiento();
   document.getElementById('nav-horario').classList.toggle('active', seccion==='horario');
   document.getElementById('nav-resumen').classList.toggle('active', seccion==='resumen');
   if(seccion==='proyectos'){ showScreen('scr-proyectos'); renderProyectos(); }
@@ -6626,6 +6629,84 @@ let MIGRACIONES = {id:'migraciones'};   // marcas de tareas de única vez ya hec
 function actualizarBotonAjustePct(){
   const b = document.getElementById('btn-ajustar-pct-todos'); if(b) b.style.display = MIGRACIONES.pct100 ? 'none' : '';
 }
+/* ===== Almacenamiento: estimación del espacio que ocupan los datos en Firestore (límite gratuito: 1 GiB) ===== */
+function bytesDe(obj){ try{ return new TextEncoder().encode(JSON.stringify(obj)).length; }catch(e){ return 0; } }
+function fmtMB(b){ return b>=1048576 ? (b/1048576).toLocaleString('es-AR',{maximumFractionDigits:2})+' MB' : Math.round(b/1024).toLocaleString('es-AR')+' KB'; }
+function montarAlmacenamiento(){
+  const cont = document.getElementById('gestion-almacenamiento'); if(!cont) return;
+  const admin = currentUserRol==='administracion' || currentUserRol==='gerente';
+  cont.innerHTML = admin ? `<div class="box" style="padding:14px"><div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap"><div><b>💾 Almacenamiento usado</b><div style="font-size:12px;color:var(--text2)">Estimación de lo que ocupan los datos en la base (límite gratuito de Firebase: 1 GB)</div></div><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn-tool" onclick="calcularAlmacenamiento()">Calcular</button><button class="btn-tool" onclick="descargarBackup()">⬇ Descargar copia de seguridad</button><button class="btn-tool" onclick="elegirCarpetaBackup()">📁 Elegir carpeta</button></div></div><div id="bk-carpeta" style="font-size:12px;color:var(--text2);margin-top:8px"></div><div id="almac-resultado"></div></div>` : '';
+  mostrarCarpetaBackup();
+}
+async function calcularAlmacenamiento(){
+  const out = document.getElementById('almac-resultado'); out.innerHTML = '<div style="padding:10px;color:var(--text2)">Calculando…</div>';
+  const cols = ['proyectos','administracion','usuarios','operarios','clientes','equipos','horarios','resumenes','planificacion_bloques','configuracion','bloqueos','password_overrides'];
+  const res = []; let proyectos = [];
+  for(const c of cols){
+    try{ const docs = await window.db.getAll(c); const b = docs.reduce((t,d)=>t+bytesDe(d)+40,0); res.push([c,docs.length,b]); if(c==='proyectos') proyectos = docs; }
+    catch(e){ res.push([c,0,0]); }
+  }
+  const total = res.reduce((t,r)=>t+r[2],0), LIM = 1073741824, pct = total/LIM*100;
+  const pesados = proyectos.map(p=>[p.nro+' · '+(p.nombre||''), bytesDe(p)]).sort((a,b)=>b[1]-a[1]).slice(0,8);
+  const fila = (t,d,b)=>`<tr><td style="padding:5px 8px">${t}</td><td style="padding:5px 8px;text-align:right;color:var(--text2)">${d}</td><td style="padding:5px 8px;text-align:right;font-weight:700">${fmtMB(b)}</td></tr>`;
+  out.innerHTML = `<div style="margin:12px 0 6px;font-size:13px"><b>${fmtMB(total)}</b> de 1 GB (${pct.toLocaleString('es-AR',{maximumFractionDigits:2})} %)</div>
+    <div style="height:10px;background:var(--border);border-radius:6px;overflow:hidden"><div style="height:100%;width:${Math.max(1,Math.min(100,pct))}%;background:${pct>70?'var(--red)':pct>40?'#d97706':'var(--green)'}"></div></div>
+    <table style="width:100%;font-size:12.5px;margin-top:12px;border-collapse:collapse"><tr style="color:var(--text2)"><th style="text-align:left;padding:5px 8px">Colección</th><th style="text-align:right;padding:5px 8px">Documentos</th><th style="text-align:right;padding:5px 8px">Tamaño</th></tr>${res.filter(r=>r[1]>0).sort((a,b)=>b[2]-a[2]).map(r=>fila(r[0],r[1],r[2])).join('')}</table>
+    <div style="margin:12px 0 4px;font-size:12px;font-weight:700;color:var(--text2)">PROYECTOS QUE MÁS OCUPAN (límite de Firestore: 1 MB por proyecto)</div>
+    <table style="width:100%;font-size:12.5px;border-collapse:collapse">${pesados.map(([n,b])=>`<tr><td style="padding:4px 8px">${n}</td><td style="padding:4px 8px;text-align:right;font-weight:700;color:${b>900000?'var(--red)':'inherit'}">${fmtMB(b)}</td></tr>`).join('')}</table>
+    <div style="font-size:11px;color:var(--text2);margin-top:8px">Es una estimación (tamaño de los datos en texto). Firebase puede mostrar un número algo distinto en su consola.</div>`;
+}
+/* ===== Copia de seguridad propia: baja TODOS los datos (incluidos fotos y archivos) a un archivo .json en tu computadora ===== */
+/* Carpeta fija para las copias (Chrome/Edge en computadora): se elige una vez y la app guarda ahí cada copia */
+function _bkDB(){ return new Promise((ok,mal)=>{ const r=indexedDB.open('aac_backup',1); r.onupgradeneeded=()=>r.result.createObjectStore('k'); r.onsuccess=()=>ok(r.result); r.onerror=()=>mal(r.error); }); }
+async function _bkGet(){ try{ const db=await _bkDB(); return await new Promise(ok=>{ const q=db.transaction('k').objectStore('k').get('carpeta'); q.onsuccess=()=>ok(q.result||null); q.onerror=()=>ok(null); }); }catch(e){ return null; } }
+async function _bkSet(h){ const db=await _bkDB(); return new Promise((ok,mal)=>{ const t=db.transaction('k','readwrite'); t.objectStore('k').put(h,'carpeta'); t.oncomplete=ok; t.onerror=()=>mal(t.error); }); }
+async function mostrarCarpetaBackup(){
+  const el = document.getElementById('bk-carpeta'); if(!el) return;
+  const h = await obtenerCarpetaBackup();
+  el.innerHTML = h ? `📁 Las copias se guardan en la carpeta <b>${(h.name||'').replace(/</g,'&lt;')}</b> de esta computadora.` : (window.showDirectoryPicker ? 'Sin carpeta elegida: la copia se baja a la carpeta de Descargas del navegador.' : 'Este navegador no permite elegir carpeta: la copia se baja a Descargas.');
+}
+async function obtenerCarpetaBackup(){ return window._bkHandleTest || await _bkGet(); }
+async function elegirCarpetaBackup(){
+  if(!window.showDirectoryPicker){ toast('Para elegir carpeta usá Chrome o Edge en la computadora'); return; }
+  try{ const h = await window.showDirectoryPicker({mode:'readwrite', id:'aac-backups'}); await _bkSet(h); toast('Carpeta elegida: '+h.name); mostrarCarpetaBackup(); }
+  catch(e){ if(e && e.name!=='AbortError') toast('No se pudo elegir la carpeta'); }
+}
+async function descargarBackup(){
+  if(currentUserRol!=='administracion' && currentUserRol!=='gerente'){ toast('Solo Administración o Gerencia'); return; }
+  // El permiso sobre la carpeta se pide primero, mientras el clic todavía está "fresco"
+  let carpeta = await obtenerCarpetaBackup();
+  if(carpeta && carpeta.queryPermission){
+    try{ let p = await carpeta.queryPermission({mode:'readwrite'}); if(p!=='granted') p = await carpeta.requestPermission({mode:'readwrite'}); if(p!=='granted') carpeta = null; }catch(e){ carpeta = null; }
+  }
+  toast('Preparando la copia… puede tardar unos segundos');
+  const cols = ['proyectos','administracion','usuarios','operarios','clientes','equipos','horarios','resumenes','planificacion_bloques','configuracion','bloqueos','password_overrides'];
+  const copia = { app:'A.A.C. Gestión', fecha:new Date().toISOString(), version:1, colecciones:{} };
+  let total = 0, fallas = [];
+  for(const c of cols){
+    try{ const docs = await window.db.getAll(c); copia.colecciones[c] = docs; total += docs.length; }
+    catch(e){ fallas.push(c); }
+  }
+  const blob = new Blob([JSON.stringify(copia)], {type:'application/json'});
+  const hoy = new Date(); const pad = n=>String(n).padStart(2,'0');
+  const nombre = `Backup-AAC-${hoy.getFullYear()}-${pad(hoy.getMonth()+1)}-${pad(hoy.getDate())}.json`;
+  let guardadoEn = '';
+  if(carpeta){
+    try{
+      let nom = nombre;
+      try{ await carpeta.getFileHandle(nom); nom = nombre.replace('.json', `_${pad(hoy.getHours())}${pad(hoy.getMinutes())}.json`); }catch(e){ /* no existe: se usa el nombre normal */ }   // no pisa una copia del mismo día
+      const fh = await carpeta.getFileHandle(nom, {create:true}); const w = await fh.createWritable(); await w.write(blob); await w.close();
+      guardadoEn = carpeta.name;
+    }catch(e){ console.warn('No se pudo escribir en la carpeta elegida', e); carpeta = null; }
+  }
+  if(!guardadoEn){
+    const url = URL.createObjectURL(blob); const a = document.createElement('a');
+    a.href = url; a.download = nombre; document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(()=>URL.revokeObjectURL(url), 5000);
+  }
+  if(!fallas.length){ MIGRACIONES.ultimoBackup = Date.now(); try{ await guardarEnDB('configuracion', MIGRACIONES); }catch(e){} actualizarBadgeNotificaciones(); }
+  toast(fallas.length ? `Copia descargada, pero no se pudo leer: ${fallas.join(', ')}. El aviso sigue activo` : guardadoEn ? `Copia guardada en la carpeta «${guardadoEn}»: ${total} registros (${fmtMB(blob.size)})` : `Copia descargada: ${total} registros (${fmtMB(blob.size)})`);
+}
 function ajustarPctAdminManual(){ ajustarPct100(af_operarios); renderOperariosAdmin(); toast('Porcentajes ajustados para que sumen 100%'); }
 function actualizarSumaPctAdmin(){
   const el = document.getElementById('af-pct-suma'); if(!el) return;
@@ -7511,8 +7592,28 @@ async function marcarRechazoVisto(id){
 }
 /* Alertas exclusivas de Administración (y Gerencia, que tiene el mismo acceso): pendientes de aprobar, usuarios bloqueados, proyectos para facturar */
 function esAdminOGerente(){ return currentUserRol==='administracion' || currentUserRol==='gerente'; }
+/* ===== Recordatorio semanal de la copia de seguridad: todos los viernes desde las 8:00, a Administración, hasta que la descargue ===== */
+function ultimoViernes8(){
+  const ahora = new Date(); const d = new Date(ahora); d.setHours(8,0,0,0);
+  while(d.getDay()!==5 || d>ahora) d.setDate(d.getDate()-1);
+  return d.getTime();
+}
+function backupPendiente(){
+  if(currentUserRol!=='administracion') return false;
+  return (Number(MIGRACIONES.ultimoBackup)||0) < ultimoViernes8();
+}
+let _avisoBackupMostrado = false;
+function programarAvisoBackup(){
+  const revisar = ()=>{
+    if(_avisoBackupMostrado || !backupPendiente()) return;
+    _avisoBackupMostrado = true;
+    confirmarEnApp('💾 Es viernes de copia de seguridad: descargá hoy una copia de todos los datos de la app y guardala fuera de Firebase (Drive, disco externo o pendrive). ¿La descargás ahora?', ()=>descargarBackup(), 'Descargar ahora');
+  };
+  setTimeout(revisar, 2500);
+  setInterval(revisar, 30*60*1000);   // por si la app queda abierta toda la mañana
+}
 function alertasAdministracion(){
-  const vacio = { pend:[], bloqueados:[], facturar:[], total:0 };
+  const vacio = { pend:[], bloqueados:[], facturar:[], backup:false, total:0 };
   if(!esAdminOGerente()) return vacio;
   const pend = [
     ...STATE.clientes.filter(c=>c.estado==='pendiente').map(c=>({tipo:'Cliente', id:c.id, nombre:c.nombre, fn:'aprobarCliente'})),
@@ -7521,7 +7622,8 @@ function alertasAdministracion(){
   ];
   const bloqueados = currentUserRol==='administracion' ? (STATE.bloqueos||[]) : [];
   const facturar = STATE.proyectos.filter(p=>p.estado==='cerrado' && !STATE.administracion.some(a=>a.proyectoId===p.id));
-  return { pend, bloqueados, facturar, total: pend.length + bloqueados.length + facturar.length };
+  const backup = backupPendiente();
+  return { pend, bloqueados, facturar, backup, total: pend.length + bloqueados.length + facturar.length + (backup?1:0) };
 }
 function contarPendientesPropios(){
   if(!usuarioActual && !operarioActual) return 0;
@@ -7647,6 +7749,10 @@ function abrirNotificaciones(){
       <div class="notif-texto">🔒 <b>${(b.nombre||b.usuario||'').replace(/</g,'&lt;')}</b> quedó bloqueado por intentos fallidos de ingreso.</div>
       <div class="notif-acciones"><button class="btn secondary" onclick="desbloquearUsuario(${i})">Desbloquear</button></div>
     </div>`).join('');
+    if(alAdm.backup) html += `<div class="notif-item nuevo">
+      <div class="notif-texto">💾 <b>Copia de seguridad semanal</b>: todavía no descargaste la de esta semana.</div>
+      <div class="notif-acciones"><button class="btn secondary" onclick="cerrarModales();irA('gestion');descargarBackup()">Descargar ahora</button></div>
+    </div>`;
     html += alAdm.facturar.map(p=>`<div class="notif-item">
       <div class="notif-texto">💰 Para facturar: <b>${(p.nombre||'').replace(/</g,'&lt;')}</b> — ${(p.cliente||'').replace(/</g,'&lt;')} ${p.nro||''}</div>
       <div class="notif-acciones"><button class="btn secondary" onclick="cerrarModales();irA('facturacion');abrirNuevoAdmin('${p.id}')">Facturar</button></div>
